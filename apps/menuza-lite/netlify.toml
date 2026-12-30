@@ -1,0 +1,5 @@
+# /m/marina-spice is a page inside the app, not a file.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

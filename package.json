@@ -7,6 +7,12 @@
   "scripts": {
     "dev": "npm --workspace=apps/menuza-lite run dev",
     "build": "npm --workspace=apps/menuza-lite run build",
-    "preview": "npm --workspace=apps/menuza-lite run preview"
+    "preview": "npm --workspace=apps/menuza-lite run preview",
+    "typecheck": "npm --workspace=apps/menuza-lite run typecheck",
+    "test": "npm --workspace=apps/menuza-lite test",
+    "test:e2e": "npm --workspace=apps/menuza-lite run test:e2e"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }

@@ -1,0 +1,24 @@
+.notice { background: var(--warn-wash); color: var(--warn-ink); border-radius: var(--corner); padding: 12px 16px; }
+.qr-studio { display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); gap: 36px; align-items: start; }
+.qr-url { overflow-wrap: anywhere; font-weight: 550; }
+.table-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr)); gap: 10px; }
+.table-list li { display: flex; border: 1px solid var(--line-strong); border-radius: var(--corner); }
+.table-list .is-selected { border-color: var(--brand-strong); background: var(--brand-wash); }
+.table-open { flex: 1; min-width: 0; min-height: 44px; padding: 0 0 0 14px; border: 0; background: none; font-weight: 650; text-align: left; }
+.inline-form { display: flex; gap: 10px; align-items: start; }
+.inline-form .field { flex: 1; }
+.inline-form .btn { margin-top: 28px; flex: none; }
+@media (max-width: 640px) { .qr-studio { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+.sticker-preview { display: block; width: 100%; height: auto; max-width: 340px; justify-self: center; filter: drop-shadow(0 10px 18px rgb(36 6 13 / 26%)); }
+.sticker-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.sticker-sizes strong, .sticker-sizes .muted { display: block; line-height: 1.35; }
+.sticker-files { display: flex; flex-wrap: wrap; gap: 10px; }
+.only-code { border-top: 1px solid var(--line); padding-top: 6px; }
+.only-code summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--brand-strong); font-weight: 600; }
+@media (max-width: 640px) { .sticker-preview { max-width: 260px; } .sticker-files .btn { width: 100%; } }
+.qr-card { margin: 0; background: #fff; text-align: center; border: 1px solid var(--gold); outline: 1px solid rgb(201 163 92 / 55%); outline-offset: -6px; padding: 8px; }
+.qr-card svg { width: 100%; height: auto; }
+.qr-card figcaption { display: grid; line-height: 1.35; padding: 0 10px 12px; }
+.qr-card strong { font-size: 1.3125rem; font-family: var(--serif); font-weight: 400; }
+.table-open { white-space: nowrap; }
+.print-steps { display: grid; gap: 8px; margin: 8px 0 0; padding-left: 22px; }

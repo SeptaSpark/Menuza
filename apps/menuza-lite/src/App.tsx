@@ -1,143 +1,84 @@
-import { useEffect, useState } from 'react';
-import { initialData } from './data/initialData';
-import { Language, MenuzaState, Role } from './types';
-import { SuperAdminView } from './components/SuperAdminView';
-import { BusinessOwnerView } from './components/BusinessOwnerView';
-import { CustomerBookView } from './components/CustomerBookView';
+import { lazy, Suspense } from 'react';
+import { Outlet, Route, Routes } from 'react-router';
+import { AuthProvider, RequireAuth } from './auth/AuthProvider';
+import { RequireBusiness } from './auth/BusinessProvider';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { PageLoader } from './components/States';
+import { ToastProvider } from './components/Toast';
+import type { MenuzaApi } from './services/api';
+import { ApiProvider } from './services/ApiProvider';
 
-const STORAGE_KEY = 'menuza_lite_react_v1';
+// Customers download the menu only, never the dashboard.
+const PublicMenuPage = lazy(() => import('./publicMenu/PublicMenuPage'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const SignupPage = lazy(() => import('./pages/SignupPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const SignOutPage = lazy(() => import('./pages/SignOutPage'));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'));
+const OverviewPage = lazy(() => import('./pages/OverviewPage'));
+const MenuItemsPage = lazy(() => import('./pages/MenuItemsPage'));
+const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
+const CombosPage = lazy(() => import('./pages/CombosPage'));
+const QrCodesPage = lazy(() => import('./pages/QrCodesPage'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const AdminAccountsPage = lazy(() => import('./pages/AdminAccountsPage'));
+const AdminProblemsPage = lazy(() => import('./pages/AdminProblemsPage'));
+const AdminStickersPage = lazy(() => import('./pages/AdminStickersPage'));
+const AdminTemplatesPage = lazy(() => import('./pages/AdminTemplatesPage'));
+const TemplatesPage = lazy(() => import('./pages/TemplatesPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-const navs: Record<Role, string[]> = {
-  admin: ['Overview', 'Businesses', 'Templates', 'QR Codes', 'Analytics'],
-  owner: ['Overview', 'Menu Items', 'QR Code', 'Analytics'],
-  customer: ['Menu Book']
-};
-
-export function App() {
-  const [state, setState] = useState<MenuzaState>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch {
-      // ignore storage errors
-    }
-    return structuredClone(initialData);
-  });
-
-  const [role, setRole] = useState<Role>('admin');
-  const [section, setSection] = useState<string>('Overview');
-  const [language, setLanguage] = useState<Language>('en');
-  const [selectedFoods, setSelectedFoods] = useState<Record<number, number>>({});
-  const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore
-    }
-  }, [state]);
-
-  const notify = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast(null), 2500);
-  };
-
-  const switchRole = (r: Role) => {
-    setRole(r);
-    setSection(navs[r][0]);
-  };
-
+export function App({ api }: { api: MenuzaApi }) {
   return (
-    <div className={`shell ${role === 'customer' ? 'customer' : ''}`}>
-      <aside className="sidebar">
-        <div>
-          <div className="logo">
-            Menuza Lite
-            <small>PHASE 1 &bull; DIGITAL MENU</small>
-          </div>
-          <div className="sidecap">WORKSPACE</div>
-          <nav className="nav">
-            {navs[role].map((n) => (
-              <button
-                key={n}
-                className={n === section ? 'active' : ''}
-                onClick={() => setSection(n)}
-              >
-                {n}
-              </button>
-            ))}
-          </nav>
-        </div>
-        <div className="sidebar-foot">
-          <div>Saved locally in browser</div>
-          <button
-            className="btn-reset"
-            onClick={() => {
-              localStorage.removeItem(STORAGE_KEY);
-              setState(structuredClone(initialData));
-              setSelectedFoods({});
-              notify('Demo data reset');
-            }}
-          >
-            ↺ Reset Demo Data
-          </button>
-        </div>
-      </aside>
-
-      <main className="main">
-        <header className="top">
-          <div>
-            <h1>{section}</h1>
-            <div className="muted">
-              {role === 'admin'
-                ? 'Menuza Lite · Super Admin'
-                : role === 'owner'
-                ? `${state.profile.name} · Owner workspace`
-                : 'Customer Mobile View · 390px Resolution'}
-            </div>
-          </div>
-          <div className="controls">
-            <label htmlFor="role">View as</label>
-            <select id="role" value={role} onChange={(e) => switchRole(e.target.value as Role)}>
-              <option value="admin">Super Admin · Priya</option>
-              <option value="owner">Business Owner · Arun</option>
-              <option value="customer">Customer · Mobile QR Book</option>
-            </select>
-            <span className="pill">
-              {role === 'admin' ? 'Platform access' : role === 'owner' ? state.profile.name : 'Public menu'}
-            </span>
-          </div>
-        </header>
-
-        <div className="page">
-          {role === 'admin' && (
-            <SuperAdminView section={section} state={state} setState={setState} notify={notify} />
-          )}
-          {role === 'owner' && (
-            <BusinessOwnerView
-              section={section}
-              state={state}
-              setState={setState}
-              notify={notify}
-              goToCustomer={() => switchRole('customer')}
-            />
-          )}
-          {role === 'customer' && (
-            <CustomerBookView
-              state={state}
-              language={language}
-              setLanguage={setLanguage}
-              selectedFoods={selectedFoods}
-              setSelectedFoods={setSelectedFoods}
-            />
-          )}
-        </div>
-      </main>
-
-      {toast && <div className="toast">{toast}</div>}
-    </div>
+    <ErrorBoundary>
+      <ApiProvider api={api}>
+        <ToastProvider>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/m/:slug" element={<PublicMenuPage />} />
+              <Route element={<AuthProvider><Outlet /></AuthProvider>}>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/sign-out" element={<SignOutPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route element={<RequireAuth />}>
+                  <Route path="/onboarding" element={<OnboardingPage />} />
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<AdminPage />} />
+                    <Route path="templates" element={<AdminTemplatesPage />} />
+                    <Route path="stickers" element={<AdminStickersPage />} />
+                    <Route path="accounts" element={<AdminAccountsPage />} />
+                    <Route path="problems" element={<AdminProblemsPage />} />
+                  </Route>
+                  <Route element={<RequireBusiness />}>
+                    <Route path="/dashboard" element={<DashboardLayout />}>
+                      <Route index element={<OverviewPage />} />
+                      <Route path="menu" element={<MenuItemsPage />} />
+                      <Route path="categories" element={<CategoriesPage />} />
+                      <Route path="combos" element={<CombosPage />} />
+                      <Route path="qr" element={<QrCodesPage />} />
+                      <Route path="analytics" element={<AnalyticsPage />} />
+                      <Route path="templates" element={<TemplatesPage />} />
+                      <Route path="settings" element={<SettingsPage />} />
+                    </Route>
+                  </Route>
+                </Route>
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </ToastProvider>
+      </ApiProvider>
+    </ErrorBoundary>
   );
 }
-
-export default App;

@@ -23,6 +23,10 @@ const en = {
   call: (phone: string) => `Call ${phone}`,
   table: (code: string) => `Table ${code}`,
 
+  catering: 'Catering for functions',
+  cateringShort: 'Catering',
+  cateringHint: 'Choose dishes and see an approximate price',
+
   // Browsing
   language: 'Menu language',
   categories: 'Menu sections',
@@ -94,7 +98,6 @@ const en = {
 
   // Book
   bookLabel: 'Menu book. Use the left and right arrow keys to turn pages.',
-  digitalMenu: 'Digital menu',
   openBook: 'Open the menu',
   cover: 'Cover',
   visit: 'Visit us',
@@ -135,6 +138,9 @@ const ta: Strings = {
   callShort: 'போன்',
   call: (phone) => `போன் செய்ய ${phone}`,
   table: (code) => `டேபிள் ${code}`,
+  catering: 'விழாக்களுக்கு கேட்டரிங்',
+  cateringShort: 'கேட்டரிங்',
+  cateringHint: 'உணவுகளைத் தேர்ந்தெடுத்து உத்தேச விலையைப் பாருங்கள்',
 
   language: 'மெனு மொழி',
   categories: 'மெனு பிரிவுகள்',
@@ -202,7 +208,6 @@ const ta: Strings = {
   askStaff: 'இந்த உணவகத்துக்கு இப்போது வாட்ஸ்அப்பில் அனுப்ப முடியாது. வேண்டியதை ஊழியரிடம் சொல்லுங்கள்.',
 
   bookLabel: 'மெனு புத்தகம். பக்கம் திருப்ப இடது, வலது அம்பு விசைகளை அழுத்துங்கள்.',
-  digitalMenu: 'டிஜிட்டல் மெனு',
   openBook: 'மெனுவைத் திற',
   cover: 'அட்டை',
   visit: 'தொடர்புக்கு',

@@ -15,6 +15,7 @@ import { useApi } from '../services/ApiProvider';
 import '../styles/owner.css';
 import '../styles/owner-pages.css';
 import type { Business } from '../types';
+import { NO_CATERING } from '../utils/catering';
 import type { BusinessDraft } from '../validation';
 
 export default function OnboardingPage() {
@@ -28,7 +29,7 @@ export default function OnboardingPage() {
   const create = async (draft: BusinessDraft, images: BusinessImages) => {
     let business: Business;
     try {
-      business = await api.business.create({ ...draft, logoPath: null, coverPath: null, status: 'draft' });
+      business = await api.business.create({ ...draft, ...NO_CATERING, logoPath: null, coverPath: null, status: 'draft' });
     } catch (cause) {
       // An earlier attempt may have been saved although its answer never arrived.
       const earlier = await api.business.getMine().catch(() => null);

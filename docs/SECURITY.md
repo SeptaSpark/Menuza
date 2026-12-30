@@ -28,6 +28,7 @@ The browser is treated as hostile. Hiding a page is convenience; PostgreSQL deci
 - An owner can change only the listed columns of their restaurant. `suspended_at` is not one of them, so a pause cannot be lifted from the browser.
 - `allowed_templates` is not one of them either. Only an administrator who passed the second step can change it, through `admin_set_templates`, and the database refuses a template that is not in the list. It holds names only, never HTML.
 - A combo holds dish ids. `get_public_menu` matches them with the restaurant's own visible dishes and leaves out a combo with any other id.
+- Prices per person leave the database only while catering is offered beside the menu. A shared leaf is behind the `#` of its link, which browsers do not send to any server; it is read as dish codes and fixed words, and prices always come from the menu.
 - An address a restaurant gives up stays reserved for it, so nobody can take over its printed codes. At most ten are kept, which stops one account from reserving many. When a restaurant is deleted, its addresses stay taken and open nothing; the Menuza team can free one in the Supabase SQL editor by deleting its row in `business_old_slugs`.
 - Only this site may show its own pages in a frame (`frame-ancestors 'self'`), which the owner's phone preview needs. Other sites cannot.
 - The review link must be one of Google's review or map addresses. Google addresses known to forward to any site (`share.google`, `maps.google.com/url`, and paths with `/..`) are refused.
@@ -35,7 +36,8 @@ The browser is treated as hostile. Hiding a page is convenience; PostgreSQL deci
 - Prices, text lengths, web addresses, phone numbers, hours, themes, colours and image paths are checked in the database as well as in the form.
 - The bucket accepts only WebP, JPEG and PNG up to 3 MB. Pictures are redrawn in the browser first, which removes location data.
 - React escapes all text. The app does not insert HTML from data anywhere, and owners cannot upload HTML.
-- `_headers` and `vercel.json` set a content security policy that blocks foreign scripts and framing by other sites.
+- `_headers` and `vercel.json` set a content security policy that blocks foreign scripts and framing by other sites. `'wasm-unsafe-eval'` is allowed for the menu card reader: it permits compiled WebAssembly, not JavaScript from text.
+- A scanned menu card is read on the owner's device. The picture is not uploaded or kept.
 
 ## Analytics and privacy
 

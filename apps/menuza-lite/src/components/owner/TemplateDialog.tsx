@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useBusiness } from '../../auth/BusinessProvider';
 import { useLoad } from '../../hooks/useLoad';
+import { addDishes, fetchNames, nameKey } from '../../services/addDishes';
 import { ApiError, errorMessage } from '../../services/api';
 import { useApi } from '../../services/ApiProvider';
 import { lookOf } from '../../templates/looks';
-import type { StarterDish, StarterSection, Template } from '../../templates/starters';
-import type { MenuItemInput } from '../../types';
+import type { StarterDish, Template } from '../../templates/starters';
 import { parsePrice } from '../../validation';
 import { Button } from '../Button';
 import { ConfirmDialog, Dialog } from '../Dialog';
@@ -13,12 +13,6 @@ import { FoodMark } from '../FoodMark';
 import { ErrorState, ListLoader } from '../States';
 import { STYLE_NAMES, TemplatePicture } from '../TemplateCard';
 import { useToast } from '../Toast';
-
-const NO_DETAILS = {
-  descriptionEn: '', descriptionTa: '', available: true, imagePath: null, ingredients: '', allergens: '',
-  servingG: null, calories: null, proteinG: null, carbsG: null, fatG: null, fibreG: null, sodiumMg: null,
-} satisfies Partial<MenuItemInput>;
-const key = (name: string) => name.trim().toLowerCase();
 
 /** One template: use its look, and add its dishes at the owner's own prices. */
 export function TemplateDialog({ template, onClose }: { template: Template; onClose: () => void }) {
@@ -84,16 +78,11 @@ function StarterDishes({ template, onUnsaved }: { template: Template; onUnsaved:
   const [wrong, setWrong] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const fetchNames = useCallback(async () => {
-    const [categories, items] = await Promise.all([api.menu.listCategories(business.id), api.menu.listItems(business.id)]);
-    // Of two with the same name, the one that customers see.
-    const byName = [...categories].sort((a, b) => Number(a.enabled) - Number(b.enabled)).map((row) => [key(row.nameEn), row] as const);
-    return { categories: new Map(byName), dishes: new Set(items.map((row) => key(row.nameEn))) };
-  }, [api, business.id]);
-  const { data, error: loadError, reload } = useLoad(fetchNames);
+  const load = useCallback(() => fetchNames(api, business.id), [api, business.id]);
+  const { data, error: loadError, reload } = useLoad(load);
 
   const written = (dish: StarterDish) => (prices[dish.nameEn] ?? '').trim();
-  const chosen = template.sections.flatMap(({ dishes }) => dishes).filter((dish) => written(dish) && !data?.dishes.has(key(dish.nameEn)));
+  const chosen = template.sections.flatMap(({ dishes }) => dishes).filter((dish) => written(dish) && !data?.dishes.has(nameKey(dish.nameEn)));
 
   useEffect(() => onUnsaved(chosen.length > 0), [onUnsaved, chosen.length]);
 
@@ -109,27 +98,9 @@ function StarterDishes({ template, onUnsaved }: { template: Template; onUnsaved:
     setBusy(true);
     setError(null);
     try {
-      // Read again, so that a second try after a lost connection adds nothing twice.
-      const now = await fetchNames();
-      const hidden = new Set<string>();
-      const categoryFor = async (section: StarterSection) => {
-        const known = now.categories.get(key(section.nameEn));
-        if (known) {
-          if (!known.enabled) hidden.add(known.nameEn);
-          return known.id;
-        }
-        const created = await api.menu.createCategory(business.id, { nameEn: section.nameEn, nameTa: section.nameTa, enabled: true });
-        now.categories.set(key(section.nameEn), created);
-        return created.id;
-      };
-      // One after another: the order here is the order on the menu.
-      for (const section of template.sections) {
-        for (const dish of section.dishes.filter((row) => chosen.includes(row) && !now.dishes.has(key(row.nameEn)))) {
-          await api.menu.createItem(business.id, { ...NO_DETAILS, ...dish, categoryId: await categoryFor(section), price: parsePrice(written(dish)) ?? 0 });
-        }
-      }
-      const added = chosen.length === 1 ? '1 dish added to your menu.' : `${chosen.length} dishes added to your menu.`;
-      notify(hidden.size ? `${added} Customers cannot see ${[...hidden].join(' or ')} yet, because you have hidden it. You can show it on the Menu page.` : added);
+      notify(await addDishes(api, business.id, template.sections.map((section) => ({
+        ...section, dishes: section.dishes.filter((dish) => chosen.includes(dish)).map((dish) => ({ ...dish, price: parsePrice(written(dish)) ?? 0 })),
+      }))));
       setPrices({});
     } catch (cause) {
       setError(`${errorMessage(cause)} Dishes marked “On your menu” were added. Press the button again for the rest.`);
@@ -155,7 +126,7 @@ function StarterDishes({ template, onUnsaved }: { template: Template; onUnsaved:
               <li key={dish.nameEn}>
                 <FoodMark type={dish.foodType} />
                 <span className="tp-name">{dish.nameEn}<span className="muted" lang="ta">{dish.nameTa}</span></span>
-                {data.dishes.has(key(dish.nameEn)) ? <span className="muted">On your menu</span> : (
+                {data.dishes.has(nameKey(dish.nameEn)) ? <span className="muted">On your menu</span> : (
                   <span className={`input-prefixed ${wrong.includes(dish.nameEn) ? 'price-invalid' : ''}`}>
                     <span aria-hidden="true">₹</span>
                     <input

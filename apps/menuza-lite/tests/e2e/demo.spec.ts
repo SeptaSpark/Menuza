@@ -1,5 +1,5 @@
 import { expect, test, type CDPSession } from '@playwright/test';
-import { DEMO_SLUG } from '../../src/services/demo/demoData';
+import { DEMO_CATERER_SLUG, DEMO_SLUG } from '../../src/services/demo/demoData';
 import { blockWhatsApp, expectNoSidewaysScroll, openList, whatsAppRequest } from './support';
 
 const banner = /Sample data, saved only in this browser|Sample menu, not a real restaurant/;
@@ -8,12 +8,29 @@ test('the demo is labelled on every page, for owners and customers', async ({ pa
   await page.goto('/login');
   await page.getByRole('button', { name: 'Open the demo dashboard' }).click();
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
-  for (const path of ['/dashboard', '/dashboard/menu', '/dashboard/categories', '/dashboard/combos', '/dashboard/qr', '/dashboard/analytics', '/dashboard/templates', '/dashboard/settings', '/privacy', '/nothing-here', '/m/not-a-restaurant', `/m/${DEMO_SLUG}`]) {
+  for (const path of ['/dashboard', '/dashboard/menu', '/dashboard/categories', '/dashboard/combos', '/dashboard/catering', '/dashboard/qr', '/dashboard/analytics', '/dashboard/templates', '/dashboard/settings', '/privacy', '/nothing-here', '/m/not-a-restaurant', `/m/${DEMO_SLUG}`]) {
     await page.goto(path);
     await expect(page.getByText(banner).first(), path).toBeVisible();
   }
   await page.goto('/dashboard/analytics');
   await expect(page.getByText('These figures include made-up sample activity.')).toBeVisible();
+});
+
+test('the Save button in Settings stays clear of the bottom menu on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Open the demo dashboard' }).click();
+  await page.waitForURL(/dashboard/);
+  await page.goto('/dashboard/settings');
+  const save = page.getByRole('button', { name: 'Save settings' });
+  await expect(save).toBeVisible();
+  for (const end of [false, true]) {
+    if (end) await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => save.evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      return [box.top + 4, box.bottom - 4].every((y) => button.contains(document.elementFromPoint(box.left + box.width / 2, y)));
+    })).toBe(true);
+  }
 });
 
 for (const width of [320, 360, 768, 1280]) {
@@ -38,7 +55,7 @@ for (const width of [320, 360, 768, 1280]) {
     await page.goto('/login');
     await page.getByRole('button', { name: 'Open the demo dashboard' }).click();
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
-    for (const path of ['', '/menu', '/menu?add=1', '/categories', '/combos', '/qr', '/analytics', '/templates', '/settings']) {
+    for (const path of ['', '/menu', '/menu?add=1', '/scan', '/categories', '/combos', '/catering', '/qr', '/analytics', '/templates', '/settings']) {
       await page.goto(`/dashboard${path}`);
       await expect(page.getByRole('heading').first()).toBeVisible();
       await page.waitForLoadState('networkidle');
@@ -52,6 +69,40 @@ for (const width of [320, 360, 768, 1280]) {
       await expect(page.getByText(banner).first()).toBeVisible();
       await expectNoSidewaysScroll(page);
     }
+  });
+}
+
+for (const width of [320, 390, 1280]) {
+  test(`a family plans a function on a ${width} px screen, in both languages`, async ({ page }) => {
+    await blockWhatsApp(page);
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(`/m/${DEMO_CATERER_SLUG}`);
+    await page.getByRole('button', { name: 'Choose dishes' }).click();
+    await expect(page.getByLabel('Number of members')).toBeFocused();
+    await expect(page.getByText('Enter the number of members, like 150.')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await page.getByLabel('Number of members').fill('1,200');
+    await page.getByRole('button', { name: 'Choose dishes' }).click();
+    for (const dish of ['Vegetable Biryani', 'Sambar', 'Kesari']) await page.getByRole('button', { name: new RegExp(`^Veg ?${dish}`) }).click();
+    const leaf = page.getByRole('region', { name: 'Your banana leaf' });
+    await expect(leaf.getByRole('button')).toHaveCount(3);
+    // Every serving lies on the leaf and can be tapped where it lies.
+    await leaf.getByRole('button', { name: 'Take Sambar off the leaf' }).click();
+    await expect(leaf.getByRole('button')).toHaveCount(2);
+    await expectNoSidewaysScroll(page);
+    await page.getByRole('button', { name: 'தமிழ்' }).click();
+    await expectNoSidewaysScroll(page);
+    await page.getByRole('button', { name: 'பட்டியல்' }).click();
+    await expectNoSidewaysScroll(page);
+    await page.getByRole('button', { name: 'விலை பார்' }).click();
+    await expect(page.getByRole('row', { name: /உத்தேச மொத்தம்/ })).toContainText('₹1,38,000');
+    await expectNoSidewaysScroll(page);
+    const { number, text } = await whatsAppRequest(page.getByRole('link', { name: 'வாட்ஸ்அப்பில் அனுப்பு' }));
+    expect(number).toBe('919000000002');
+    expect(text).toContain('1. Vegetable Biryani: ₹90 x 1,200 = ₹1,08,000');
+    // Back goes one step back and keeps the leaf.
+    await page.goBack();
+    await expect(page.getByText('₹1,38,000')).toBeVisible();
   });
 }
 
@@ -181,7 +232,8 @@ test('a phone held sideways shows the list, and the book is back when it is upri
   const touch = await context.newCDPSession(page);
   await expect(async () => {
     await drag(touch, { x: 300, y: 320 }, 0, -180);
-    await expect(page.locator('.pm-footer')).toBeInViewport({ ratio: 1, timeout: 200 });
+    // Not exactly all of it: heights are parts of a pixel.
+    await expect(page.locator('.pm-footer')).toBeInViewport({ ratio: 0.99, timeout: 200 });
   }).toPass({ timeout: 20_000 });
   await page.setViewportSize({ width: 390, height: 780 });
   // Open at the same page as before.
@@ -204,13 +256,13 @@ test('the menu book shows the same dishes and order, with or without animation',
   await expect(page.locator('.pm-strip')).toHaveCount(0, { timeout: 1 });
 });
 
-test('every sample dish shows its picture, and in Tamil on a small phone nothing covers a heading', async ({ browser }) => {
+test('every sample picture loads, and in Tamil on a small phone nothing covers a heading', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await page.goto('/m/marina-spice');
   await page.getByRole('button', { name: 'List', exact: true }).click();
   const pictures = page.locator('.pm-section img');
-  await expect(pictures).toHaveCount(20);
+  await expect(pictures).toHaveCount(17);
   await pictures.evaluateAll((images) => images.forEach((image) => image.setAttribute('loading', 'eager')));
   await expect.poll(() => pictures.evaluateAll((images) => images.filter((image) => !(image as HTMLImageElement).naturalWidth).length)).toBe(0);
 

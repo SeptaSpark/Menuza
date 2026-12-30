@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { NO_CATERING } from '../../src/utils/catering';
 import type { UserEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, type MenuzaApi } from '../../src/services/api';
@@ -297,7 +298,7 @@ describe('overview', () => {
     await signUp();
     await api.business.create({
       slug: 'new-place', name: 'New Place', description: '', descriptionTa: '', address: 'Adyar', phone: '044 24420000', whatsapp: '919840012345',
-      openingHours: [[], [], [], [], [], [], []], logoPath: null, coverPath: null, defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '', status: 'draft',
+      openingHours: [[], [], [], [], [], [], []], logoPath: null, coverPath: null, defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '', status: 'draft', ...NO_CATERING,
     });
     const { user } = renderApp('/dashboard/menu?add=1', api);
     await user.click(await screen.findByRole('link', { name: 'Add a category' }));

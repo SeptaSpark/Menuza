@@ -31,7 +31,7 @@ export default defineConfig({
         launchOptions: { args: ['--disable-features=LocalNetworkAccessChecks'] },
       },
     },
-    { name: 'demo', testMatch: 'demo.spec.ts', use: { baseURL: `http://127.0.0.1:${DEMO}` } },
+    { name: 'demo', testMatch: ['demo.spec.ts', 'scan.spec.ts', 'gallery.spec.ts'], use: { baseURL: `http://127.0.0.1:${DEMO}` } },
     { name: 'unset', testMatch: 'unset.spec.ts', use: { baseURL: `http://127.0.0.1:${UNSET}` } },
   ],
   webServer: [

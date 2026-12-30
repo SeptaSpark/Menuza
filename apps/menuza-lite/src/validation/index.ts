@@ -1,4 +1,5 @@
-import type { BusinessInput, CategoryInput, ComboInput, MenuItemInput, OpeningHours } from '../types';
+import type { BusinessInput, CategoryInput, ComboInput, MenuItemInput, OpeningHours, PackageInput } from '../types';
+import { PACKAGE_MAX, PACKAGE_MIN, type CateringSettings } from '../utils/catering';
 import { COMBO_MAX, COMBO_MIN } from '../utils/combo';
 import { isPhone, normalizeWhatsApp } from '../utils/phone';
 import { normalizeReviewLink } from '../utils/reviewLink';
@@ -55,11 +56,24 @@ export function validateCombo(draft: ComboDraft): Validated<ComboInput> {
   return finish(value, errors);
 }
 
+export type PackageDraft = Omit<PackageInput, 'price'> & { price: string };
+export function validatePackage(draft: PackageDraft): Validated<PackageInput> {
+  const errors: FieldErrors<PackageInput> = {};
+  const price = parsePrice(draft.price);
+  const value = { ...draft, nameEn: draft.nameEn.trim(), nameTa: draft.nameTa.trim(), aboutEn: draft.aboutEn.trim(), aboutTa: draft.aboutTa.trim(), price: price ?? 0 };
+  if (!value.nameEn) errors.nameEn = 'Enter the package name in English.';
+  for (const [field, max] of [['nameEn', 80], ['nameTa', 80], ['aboutEn', 300], ['aboutTa', 300]] as const) if (value[field].length > max) errors[field] = `Use at most ${max} characters.`;
+  if (value.itemIds.length < PACKAGE_MIN) errors.itemIds = `Choose at least ${PACKAGE_MIN} dishes.`;
+  else if (value.itemIds.length > PACKAGE_MAX) errors.itemIds = `Use at most ${PACKAGE_MAX} dishes.`;
+  if (price === null) errors.price = 'Enter the price for one person in rupees, like 350.';
+  return finish(value, errors);
+}
+
 type AmountField = 'servingG' | 'calories' | 'proteinG' | 'carbsG' | 'fatG' | 'fibreG' | 'sodiumMg';
 /** The dish form as typed: numbers are still text. */
-export type ItemDraft = Omit<MenuItemInput, 'price' | AmountField> & Record<'price' | AmountField, string>;
+export type ItemDraft = Omit<MenuItemInput, 'price' | 'guestPrice' | AmountField> & Record<'price' | 'guestPrice' | AmountField, string> & { onCatering: boolean };
 
-export function validateItem(draft: ItemDraft): Validated<MenuItemInput> {
+export function validateItem({ onCatering, ...draft }: ItemDraft): Validated<MenuItemInput> {
   const errors: FieldErrors<MenuItemInput> = {};
   const text = {
     nameEn: draft.nameEn.trim(), nameTa: draft.nameTa.trim(),
@@ -73,8 +87,12 @@ export function validateItem(draft: ItemDraft): Validated<MenuItemInput> {
   for (const [field, max] of limits) if (text[field].length > max) errors[field] = `Use at most ${max} characters.`;
   if (!draft.categoryId) errors.categoryId = 'Choose a category.';
 
-  const price = parsePrice(draft.price);
-  if (price === null) errors.price = 'Enter the price in rupees, like 120 or 120.50.';
+  if (!draft.onMenu && !onCatering) errors.onMenu = 'Choose at least one menu.';
+  const guestPrice = onCatering ? parsePrice(draft.guestPrice) : null;
+  if (onCatering && guestPrice === null) errors.guestPrice = 'Enter the price for one person in rupees, like 45 or 45.50.';
+  // A dish made only for functions has one price, so that it is right if the business later only caters.
+  const price = draft.onMenu ? parsePrice(draft.price) : guestPrice;
+  if (draft.onMenu && price === null) errors.price = 'Enter the price in rupees, like 120 or 120.50.';
 
   const amount = (field: AmountField): number | null => {
     const parsed = parseOptionalAmount(draft[field]);
@@ -86,7 +104,7 @@ export function validateItem(draft: ItemDraft): Validated<MenuItemInput> {
   };
   return finish(
     {
-      ...draft, ...text, price: price ?? 0,
+      ...draft, ...text, price: price ?? 0, guestPrice,
       servingG: amount('servingG'), calories: amount('calories'), proteinG: amount('proteinG'),
       carbsG: amount('carbsG'), fatG: amount('fatG'), fibreG: amount('fibreG'), sodiumMg: amount('sodiumMg'),
     },
@@ -112,8 +130,8 @@ export function hoursError(hours: OpeningHours): string | null {
   return null;
 }
 
-/** Images are saved separately, so they are not part of this form. */
-export type BusinessDraft = Omit<BusinessInput, 'logoPath' | 'coverPath' | 'status'>;
+/** Images and catering are saved separately, so they are not part of this form. */
+export type BusinessDraft = Omit<BusinessInput, 'logoPath' | 'coverPath' | 'status' | keyof CateringSettings>;
 export function validateBusiness(draft: BusinessDraft): Validated<BusinessDraft> {
   const errors: FieldErrors<BusinessDraft> = {};
   const whatsapp = normalizeWhatsApp(draft.whatsapp);

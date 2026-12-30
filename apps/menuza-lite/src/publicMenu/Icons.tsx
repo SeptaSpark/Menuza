@@ -10,6 +10,7 @@ function Icon({ children }: { children: ReactNode }) {
 
 export const SearchIcon = () => <Icon><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></Icon>;
 export const CloseIcon = () => <Icon><path d="M6 6l12 12M18 6 6 18" /></Icon>;
+export const LeafIcon = () => <Icon><path d="M3 13C6 6 14 4 21 6c0 8-6 13-13 12-3 0-5-2-5-5ZM3 13c6 0 12-2 18-7" /></Icon>;
 export const PlusIcon = () => <Icon><path d="M12 5v14M5 12h14" /></Icon>;
 export const MinusIcon = () => <Icon><path d="M5 12h14" /></Icon>;
 export const ChevronIcon = () => <Icon><path d="m9 5 7 7-7 7" /></Icon>;

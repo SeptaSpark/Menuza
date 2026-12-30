@@ -1,11 +1,11 @@
 import { createClient, type User } from '@supabase/supabase-js';
-import type { BusinessInput, CategoryInput, ComboInput, MenuItemInput, SessionUser } from '../../types';
+import type { BusinessInput, CategoryInput, ComboInput, MenuItemInput, PackageInput, SessionUser } from '../../types';
 import { imageExtension, prepareImage } from '../../utils/image';
 import { ApiError, TOO_MANY_ADDRESSES, type MenuzaApi } from '../api';
 import { reportProblem } from '../problems';
 import type { Database } from './database.types';
 import {
-  businessColumns, categoryColumns, comboColumns, itemColumns, toAdminOverview, toAnalytics, toBusiness, toCategory, toCombo, toItem, toPublicMenu, toTable,
+  businessColumns, categoryColumns, comboColumns, itemColumns, packageColumns, toAdminOverview, toAnalytics, toBusiness, toCategory, toCombo, toItem, toPackage, toPublicMenu, toTable,
 } from './mappers';
 
 const BUCKET = 'menu-images';
@@ -88,6 +88,8 @@ export function createSupabaseApi(url: string, anonKey: string): MenuzaApi {
     toItem(unwrapRow(await client.from('menu_items').update(itemColumns(patch)).eq('id', id).select('*').single()));
   const updateCombo = async (id: string, patch: Partial<ComboInput>) =>
     toCombo(unwrapRow(await client.from('menu_combos').update(comboColumns(patch)).eq('id', id).select('*').single()));
+  const updatePackage = async (id: string, patch: Partial<PackageInput>) =>
+    toPackage(unwrapRow(await client.from('catering_packages').update(packageColumns(patch)).eq('id', id).select('*').single()));
 
   return {
     mode: 'live',
@@ -201,6 +203,20 @@ export function createSupabaseApi(url: string, anonKey: string): MenuzaApi {
       updateCombo,
       async deleteCombo(id) {
         unwrap(await client.from('menu_combos').delete().eq('id', id));
+      },
+      async listPackages(businessId) {
+        const rows = unwrap(await client.from('catering_packages').select('*').eq('business_id', businessId).order('created_at').order('id'));
+        return (rows ?? []).map(toPackage);
+      },
+      async createPackage(businessId, input: PackageInput, id = crypto.randomUUID()) {
+        const values = { ...packageColumns(input), id, business_id: businessId } as Database['public']['Tables']['catering_packages']['Insert'];
+        const result = await client.from('catering_packages').insert(values).select('*').single();
+        if (result.error?.code === '23505') return updatePackage(id, input);
+        return toPackage(unwrapRow(result));
+      },
+      updatePackage,
+      async deletePackage(id) {
+        unwrap(await client.from('catering_packages').delete().eq('id', id));
       },
     },
 

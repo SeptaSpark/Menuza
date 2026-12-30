@@ -1,7 +1,7 @@
 /* The gallery of menu templates, for the Menuza team and for owners. */
 .tp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 14px; }
 @media (min-width: 720px) { .tp-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px; } }
-.tp-pick { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); text-align: left; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+.tp-pick { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; overflow: hidden; background: var(--surface); text-align: left; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; border: 0; border-radius: 22px; box-shadow: var(--shadow); }
 label.tp-pick, button.tp-pick { cursor: pointer; }
 label.tp-pick:hover, button.tp-pick:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 10px 24px rgb(58 30 11 / 14%); }
 button.tp-pick:focus-visible { border-radius: 10px; }

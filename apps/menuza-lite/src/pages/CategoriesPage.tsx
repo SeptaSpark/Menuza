@@ -116,6 +116,7 @@ export default function CategoriesPage() {
   };
 
   const countDishes = (id: string) => data?.items.filter((item) => item.categoryId === id).length ?? 0;
+  const countCatering = (id: string) => data?.items.filter((item) => item.categoryId === id && !item.onMenu).length ?? 0;
   const picturesOf = (id: string) => [...new Set(data?.items.flatMap((item) => (item.categoryId === id && api.images.url(item.imagePath)) || []))];
   const unused = SUGGESTIONS.filter((suggestion) => !data?.categories.some((row) => row.nameEn.toLowerCase() === suggestion.nameEn.toLowerCase()));
 
@@ -135,7 +136,7 @@ export default function CategoriesPage() {
               <div className="category-name">
                 <strong>{category.nameEn}</strong>
                 {category.nameTa ? <span className="muted" lang="ta">{category.nameTa}</span> : <span className="dish-no-tamil">No Tamil name</span>}
-                <span className="muted">{dishes(countDishes(category.id))}</span>
+                <span className="muted">{dishes(countDishes(category.id))}{countCatering(category.id) > 0 && `, ${countCatering(category.id)} only for catering`}</span>
               </div>
               <span className="category-pictures" aria-hidden="true">{picturesOf(category.id).slice(1, 5).map((url) => <img key={url} src={url} alt="" loading="lazy" />)}</span>
               <div className="dish-actions">

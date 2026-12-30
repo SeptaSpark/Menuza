@@ -35,8 +35,8 @@ export default function CombosPage() {
   const notify = useToast();
   const { business } = useBusiness();
   const { data, error, reload, setData } = useLoad(useCallback(async () => {
-    const [categories, items, combos] = await Promise.all([api.menu.listCategories(business.id), api.menu.listItems(business.id), api.menu.listCombos(business.id)]);
-    return { categories, items, combos };
+    const [categories, every, combos] = await Promise.all([api.menu.listCategories(business.id), api.menu.listItems(business.id), api.menu.listCombos(business.id)]);
+    return { categories, items: every.filter((item) => item.onMenu), combos };
   }, [api, business.id]));
   const [open, setOpen] = useState<Open>(null);
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());

@@ -4,6 +4,7 @@ import { PNG } from 'pngjs';
 import type { MenuzaApi } from '../../src/services/api';
 import { createSupabaseApi } from '../../src/services/supabase/supabaseApi';
 import type { Business, BusinessInput, MenuItem, MenuItemInput } from '../../src/types';
+import { NO_CATERING } from '../../src/utils/catering';
 import { everyDay } from '../../src/utils/hours';
 import { TEST_ANON_KEY } from '../support/anonKey';
 import { DATABASE, LIVE } from '../support/ports';
@@ -33,14 +34,14 @@ export async function seedOwner(patch: Partial<BusinessInput> = {}, dishes: Dish
   await api.auth.signUp({ email, password: PASSWORD, fullName: 'Test Owner' });
   const business = await api.business.create({
     slug, name: 'Test Mess', description: '', descriptionTa: '', address: '1 Main Road, Chennai', phone: '+91 98400 12345', whatsapp: '919840012345',
-    openingHours: everyDay({ open: '00:00', close: '23:59' }), logoPath: null, coverPath: null, defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '', status: 'published', ...patch,
+    openingHours: everyDay({ open: '00:00', close: '23:59' }), logoPath: null, coverPath: null, defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '', status: 'published', ...NO_CATERING, ...patch,
   });
   const items: MenuItem[] = [];
   if (dishes.length) {
     const category = await api.menu.createCategory(business.id, { nameEn: 'Tiffin', nameTa: 'டிபன்', enabled: true });
     for (const dish of dishes) {
       items.push(await api.menu.createItem(business.id, {
-        categoryId: category.id, nameTa: '', descriptionEn: '', descriptionTa: '', price: 50, foodType: 'veg', available: true, imagePath: null,
+        categoryId: category.id, nameTa: '', descriptionEn: '', descriptionTa: '', price: 50, guestPrice: null, onMenu: true, foodType: 'veg', available: true, imagePath: null,
         ingredients: '', allergens: '', servingG: null, calories: null, proteinG: null, carbsG: null, fatG: null, fibreG: null, sodiumMg: null, ...dish,
       }));
     }

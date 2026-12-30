@@ -35,5 +35,10 @@ A single React page of about 1,000 lines. It builds, but nothing leaves the brow
 | Combos, own colour, Google review link, administrator area, new dashboard look | Done and reviewed |
 | Menu backup, second sign-in step for administrators, fault reports and health check | Done and reviewed; the corrections have automated tests but no second review. Real authenticator codes and alerts wait for the hosted project |
 | 50 menu templates, given to each restaurant by the administrator | Done, with automated tests; not reviewed independently. The Tamil names need a native speaker |
+| Menu from a photo or PDF of the printed card | Done, with automated tests; measured on drawn sample cards only, not on real photos. Not reviewed independently |
+| 35 example dish photos to choose from | Done, with automated tests; all are CC0 or public domain, with sources in `src/gallery/photos.ts` |
+| Separate restaurant and catering menus, and catering packages | Done, with automated tests; not reviewed independently. The Tamil texts need a native speaker |
+| Catering menu with banana leaf, number of members and approximate quotation | Done, with automated tests; not reviewed independently. The Tamil texts need a native speaker |
+| Softer, modern look across the whole app, with pictures for the sample dishes | Done, with automated tests; not reviewed independently. No drawings are left. 6 dishes have a restaurant-style illustration, 6 sample dishes have no picture yet, and the older photos are to be replaced in the same style. Whether the illustrations may be offered as a built-in library in a paid product is not confirmed |
 | Independent review and QA | Done; results in [TEST_PLAN.md](TEST_PLAN.md) |
 | Hosted Supabase project and live site | Waiting for accounts; steps in [PILOT_LAUNCH.md](PILOT_LAUNCH.md) |

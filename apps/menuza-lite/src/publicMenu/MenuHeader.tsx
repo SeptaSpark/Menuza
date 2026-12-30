@@ -1,30 +1,31 @@
+import { Link } from 'react-router';
 import { MenuArt } from '../templates/MenuArt';
 import type { Language, PublicBusiness } from '../types';
 import { DAY_NAMES, formatRanges, isOpenAt, todayRanges } from '../utils/hours';
 import { localized, localizedLang } from '../utils/localized';
 import { isPhone, telHref } from '../utils/phone';
-import { ChevronIcon, PhoneIcon, PinIcon, StarIcon } from './Icons';
+import { ChevronIcon, LeafIcon, PhoneIcon, PinIcon, StarIcon } from './Icons';
 import { MenuImage } from './MenuImage';
 import { STRINGS, type Strings } from './strings';
 import { useNow } from './useNow';
 
-export function MenuHeader({ business, language, tableCode }: { business: PublicBusiness; language: Language; tableCode: string | null }) {
+/** `catering`: where the page for functions is, or null when there is none. */
+export function MenuHeader({ business, language, tableCode, catering = null }: { business: PublicBusiness; language: Language; tableCode: string | null; catering?: string | null }) {
   const t = STRINGS[language];
   const description = localized(language, business.description, business.descriptionTa);
   return (
-    <header className="pm-header">
+    <header className={`pm-header ${business.coverPath ? 'pm-header-photo' : ''}`}>
       <div className="pm-cover">
         <MenuImage path={business.coverPath} width={1600} height={600} className="pm-cover-photo" eager fallback={<MenuArt template={business.template} />} />
       </div>
       <div className="pm-identity">
-        <div className="pm-badge">
-          <MenuImage path={business.logoPath} width={72} height={72} className="pm-logo" eager fallback={<span aria-hidden="true">{[...business.name][0]}</span>} />
-        </div>
+        {business.logoPath && <div className="pm-badge"><MenuImage path={business.logoPath} width={72} height={72} className="pm-logo" eager fallback={<span aria-hidden="true">{[...business.name][0]}</span>} /></div>}
         {tableCode && <p className="pm-table">{t.table(tableCode)}</p>}
         <h1 lang="en">{business.name}</h1>
         {description && <p className="pm-about" lang={localizedLang(language, business.descriptionTa)}>{description}</p>}
         <OpeningHours business={business} language={language} />
         <ContactLinks business={business} t={t} />
+        {catering && <Link className="pm-catering" to={catering}><LeafIcon /><span><strong>{t.catering}</strong><span>{t.cateringHint}</span></span><ChevronIcon /></Link>}
       </div>
     </header>
   );

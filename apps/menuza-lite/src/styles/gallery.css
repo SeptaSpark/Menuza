@@ -1,0 +1,30 @@
+/* The library of dish photos in the dish form. */
+.gallery-dialog { width: min(900px, calc(100vw - 24px)); }
+.gallery-note { padding: 12px 16px; border-radius: 16px; background: var(--brand-wash); }
+.gallery-filters { display: grid; gap: 8px; }
+.gallery-section { display: grid; gap: 10px; }
+.gallery-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 12px; margin: 0; padding: 0; }
+.gallery-grid > li { min-width: 0; }
+.gallery-photo { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; border: 1px solid var(--line-strong); background: #fff; text-align: left; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; border-radius: 16px; box-shadow: none; }
+.gallery-photo:hover { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.gallery-photo:focus-visible { border-radius: var(--corner); box-shadow: var(--focus); }
+.gallery-photo[aria-disabled='true'] { cursor: wait; }
+.gallery-picture { display: block; position: relative; width: 100%; aspect-ratio: 4 / 3; background: var(--brand-wash); }
+.gallery-picture img { width: 100%; height: 100%; object-fit: cover; font-size: 0.875rem; color: var(--ink-soft); }
+.gallery-loading { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(255 253 248 / 78%); }
+.gallery-name { display: grid; width: 100%; padding: 8px 10px; line-height: 1.3; overflow-wrap: anywhere; }
+.gallery-name > :first-child { font-weight: 600; }
+.gallery-name > :lang(ta) { color: var(--ink-soft); font-size: 0.9375rem; line-height: 1.45; }
+.gallery-credits ul { margin: 8px 0 16px; padding-left: 20px; }
+.gallery-credits li { padding-block: 4px; overflow-wrap: anywhere; }
+.gallery-credits a { display: inline-block; padding-block: 2px; }
+.gallery-failed { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; position: sticky; bottom: 0; z-index: 1; margin: 16px -20px -20px; padding: 12px 20px; background: var(--surface); border-top: 1px solid var(--line); }
+.gallery-failed .form-error { flex: 1 1 240px; }
+/* What the keyboard reaches must not hide under the fixed title. */
+.gallery-dialog { scroll-padding-block: 84px 24px; }
+.gallery-dialog:has(.gallery-failed) { scroll-padding-bottom: 150px; }
+
+@media (min-width: 720px) {
+  .gallery-filters { grid-template-columns: 2fr 1fr; }
+  .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px; }
+}

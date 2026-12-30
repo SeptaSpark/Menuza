@@ -1,0 +1,32 @@
+.scan-choose label.btn { position: relative; }
+.scan-tips { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+/* Taking a photo needs a phone or tablet. On a computer the button would only open the same file window. */
+@media (hover: hover) and (pointer: fine) { .scan-camera { display: none; } }
+.scan-reading progress { width: 100%; height: 12px; accent-color: var(--brand-strong); }
+.scan-types { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 14px; border-radius: var(--corner); background: var(--warn-wash); color: var(--warn-ink); }
+.scan-types p { flex: 1 1 260px; }
+.scan-dishes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.scan-dishes > li { min-width: 0; padding: 12px; border: 1px solid var(--line); border-left: 5px solid var(--line); display: grid; gap: 10px; border-radius: 18px; }
+.scan-dishes > .scan-doubt { border-color: #d9a42c; background: var(--warn-wash); }
+.scan-dishes > .scan-off { background: var(--ground); }
+.scan-off img { opacity: 0.55; }
+@media (max-width: 599px) {
+  .scan-line { flex-wrap: wrap; }
+  .scan-line img { flex: 0 1 auto; }
+}
+.scan-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.scan-line img { min-width: 0; max-height: 52px; border: 1px solid var(--line); border-radius: 3px; background: #fff; object-fit: contain; }
+.scan-line > :last-child { flex: none; margin-left: auto; }
+.scan-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: start; }
+.scan-fields > :nth-child(-n + 2) { grid-column: 1 / -1; }
+.scan-fields .field-error { font-size: 0.9375rem; }
+.scan-right { align-self: end; }
+/* Two ways to read one price. */
+.scan-choice { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.scan-bar p[role='status'] { margin-right: auto; font-weight: 600; }
+.scan-bar .form-error { flex-basis: 100%; }
+@media (min-width: 900px) {
+  .scan-fields { grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 2fr); }
+  .scan-fields > :nth-child(-n + 2) { grid-column: auto; }
+  .scan-right { grid-column: 1 / -1; justify-self: start; }
+}

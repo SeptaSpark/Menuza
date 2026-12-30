@@ -1,13 +1,13 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../components/Button';
 import { DemoBanner } from '../components/DemoBanner';
 import { EmptyState } from '../components/States';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { useApi } from '../services/ApiProvider';
-import type { Language, PublicCategory, PublicMenu } from '../types';
-import { menuColours } from '../utils/colour';
+import type { PublicCategory, PublicMenu } from '../types';
+import { cateringOffers, restaurantMenu } from '../utils/catering';
 import { isFramed } from '../utils/framed';
+import { cateringPath } from '../utils/links';
 import { localized, localizedLang } from '../utils/localized';
 import { formatInr } from '../utils/money';
 import { orderSubtotal } from '../utils/whatsapp';
@@ -25,6 +25,7 @@ import { asLastSeen, saveSeenPrices } from './seenPrices';
 import { readSession, sessionKey, writeSession } from './session';
 import { STRINGS } from './strings';
 import { useCart } from './useCart';
+import { useCustomer } from './useCustomer';
 import { sectionId, useScrollSpy } from './useScrollSpy';
 import { useSideways } from './useSideways';
 
@@ -33,19 +34,18 @@ const idsToDrop = (changes: CartChange[]) => changes.filter((change) => change.k
 interface Props {
   menu: PublicMenu;
   tableCode: string | null;
+  /** Whether this visit has been counted. */
+  opened: RefObject<boolean>;
   fetchMenu: () => Promise<PublicMenu | null>;
   /** null when the restaurant has since taken the menu down. */
   onMenu: (menu: PublicMenu | null) => void;
 }
 
-export function MenuView({ menu, tableCode, fetchMenu, onMenu }: Props) {
+export function MenuView({ menu: all, tableCode, opened, fetchMenu, onMenu }: Props) {
+  const menu = useMemo(() => restaurantMenu(all), [all]);
   const { business } = menu;
-  const { track } = useApi().publicMenu;
+  const { language, switchLanguage, counted, event, track, colours } = useCustomer(business, tableCode, opened);
   const cart = useCart(business.id);
-  const [language, setLanguage] = useState<Language>(() => {
-    const chosen = readSession(sessionKey(business.id, 'language'));
-    return chosen === 'en' || chosen === 'ta' ? chosen : business.defaultLanguage;
-  });
   const [chosenView, setView] = useState<'list' | 'book'>(() => (readSession(sessionKey(business.id, 'view')) === 'list' ? 'list' : 'book'));
   // A finger on a book page that is taller than the screen could not reach the rest of it.
   const sideways = useSideways();
@@ -65,28 +65,12 @@ export function MenuView({ menu, tableCode, fetchMenu, onMenu }: Props) {
   const t = STRINGS[language];
 
   usePageTitle(business.name);
-  useEffect(() => {
-    document.documentElement.lang = language;
-    return () => {
-      document.documentElement.lang = 'en';
-    };
-  }, [language]);
 
   const { remove, change } = cart;
   const [staleIds] = useState(() => idsToDrop(changes));
   useEffect(() => {
     if (staleIds.length) remove(staleIds);
   }, [staleIds, remove]);
-
-  // Owners looking at a draft, or at the phone preview in their dashboard, are not customers.
-  const counted = business.status === 'published' && !isFramed();
-  const event = { businessId: business.id, language, tableCode };
-  const openCounted = useRef(false);
-  useEffect(() => {
-    if (openCounted.current || !counted) return;
-    openCounted.current = true;
-    void track({ type: 'menu_open', businessId: business.id, language, tableCode });
-  }, [counted, track, business.id, language, tableCode]);
 
   // Read through a ref so that this callback stays the same and dish rows are not redrawn.
   const latestEvent = useRef({ event, counted });
@@ -98,16 +82,9 @@ export function MenuView({ menu, tableCode, fetchMenu, onMenu }: Props) {
     if (latestEvent.current.counted) void track({ ...latestEvent.current.event, type: 'item_view', itemId });
   }, [track]);
 
-  const switchLanguage = (next: Language) => {
-    if (next === language) return;
-    setLanguage(next);
-    writeSession(sessionKey(business.id, 'language'), next);
-    if (counted) void track({ ...event, language: next, type: 'language_select' });
-  };
-
   const onLatestMenu = (latest: PublicMenu | null) => {
     if (latest) {
-      const found = findChanges(menu, latest, cart.quantities);
+      const found = findChanges(menu, restaurantMenu(latest), cart.quantities);
       if (found.length) {
         remove(idsToDrop(found));
         setChanges((pending) => mergeChanges(pending, found));
@@ -147,12 +124,7 @@ export function MenuView({ menu, tableCode, fetchMenu, onMenu }: Props) {
     writeSession(sessionKey(business.id, 'view'), next);
     content.current?.scrollIntoView();
   };
-  const colours = useMemo(() => {
-    const colour = business.brandColor ?? lookOf(business.template)?.colour;
-    if (!colour) return undefined;
-    const { theme, deep, wash } = menuColours(colour);
-    return { '--theme': theme, '--theme-deep': deep, '--theme-wash': wash } as CSSProperties;
-  }, [business.brandColor, business.template]);
+  const catering = cateringOffers(all).length > 0 ? cateringPath(business.slug, tableCode) : null;
   const renderDishes = ({ items, combos }: MenuSection) => (
     <ul className="pm-dishes">
       {combos.map((combo) => <ComboRow key={combo.id} combo={combo} language={language} quantity={cart.quantities[combo.id] ?? 0} onChange={change} />)}
@@ -172,7 +144,7 @@ export function MenuView({ menu, tableCode, fetchMenu, onMenu }: Props) {
       <DemoBanner short />
       {business.status === 'draft' && <p className="pm-preview" role="note">{t.preview}</p>}
       {/* The cover and the last page of the book hold what the header says. */}
-      {asBook ? <h1 className="sr-only" lang="en">{business.name}</h1> : <MenuHeader business={business} language={language} tableCode={tableCode} />}
+      {asBook ? <h1 className="sr-only" lang="en">{business.name}</h1> : <MenuHeader business={business} language={language} tableCode={tableCode} catering={catering} />}
       <MenuToolbar
         language={language} onLanguage={switchLanguage}
         view={hasDishes && !sideways ? { current: view, onView: showView } : null}
@@ -202,7 +174,7 @@ export function MenuView({ menu, tableCode, fetchMenu, onMenu }: Props) {
           : sections.length === 0 ? (
             <EmptyState title={t.noMatches} action={<Button onClick={() => { setQuery(''); setVegOnly(false); }}>{t.showAll}</Button>}>{t.noMatchesBody}</EmptyState>
           ) : view === 'book' ? (
-            <BookView business={business} tableCode={tableCode} pages={pages} sections={sections} language={language} current={openPage} onTurn={setBookPage} bookmark={bookmark} renderDishes={renderDishes} colophon={colophon} />
+            <BookView business={business} catering={catering} tableCode={tableCode} pages={pages} sections={sections} language={language} current={openPage} onTurn={setBookPage} bookmark={bookmark} renderDishes={renderDishes} colophon={colophon} />
           ) : sections.map((section) => (
             <section key={section.category.id} id={sectionId(section.category.id)} className="pm-section" aria-labelledby={`${sectionId(section.category.id)}-title`}>
               <h2 id={`${sectionId(section.category.id)}-title`} tabIndex={-1} lang={localizedLang(language, section.category.nameTa)}>

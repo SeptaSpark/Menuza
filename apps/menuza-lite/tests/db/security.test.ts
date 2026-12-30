@@ -43,7 +43,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => db.close());
 
-const TABLES = ['profiles', 'businesses', 'menu_categories', 'menu_items', 'menu_combos', 'restaurant_tables', 'analytics_events', 'platform_admins', 'business_old_slugs', 'app_problems'];
+const TABLES = ['profiles', 'businesses', 'menu_categories', 'menu_items', 'menu_combos', 'catering_packages', 'restaurant_tables', 'analytics_events', 'platform_admins', 'business_old_slugs', 'app_problems'];
 
 describe('every table', () => {
   it('has row level security on', async () => {
@@ -286,12 +286,92 @@ describe('problem reports', () => {
   });
 });
 
+describe('catering', () => {
+  const shown = async () => {
+    const { m } = await one(null, `select get_public_menu('arun-mess') as m`);
+    const { business, items } = m as { business: { catering: string }; items: { guest_price: number | null }[] };
+    return [business.catering, ...items.map((item) => item.guest_price)];
+  };
+  it('is off at first, keeps prices per person to itself until switched on, and belongs to the owner', async () => {
+    expect(await one(ARUN, 'select catering, catering_min_guests, catering_notice_days from businesses')).toEqual({ catering: 'off', catering_min_guests: 25, catering_notice_days: 3 });
+    await query(ARUN, 'update menu_items set guest_price = 40 where id = $1', [ids.dosa]);
+    expect(await shown()).toEqual(['off', null]);
+    await query(ARUN, `update businesses set catering = 'also', catering_min_guests = 50, catering_notice_days = 7`);
+    expect(await shown()).toEqual(['also', 40]);
+    // Price and price per person never stand in for each other.
+    await query(ARUN, `update businesses set catering = 'only'`);
+    expect(await shown()).toEqual(['only', null]);
+    expect(await query(MEENA, `update businesses set catering = 'off' where id = $1 returning id`, [ids.arunBiz])).toEqual([]);
+    expect(await query(MEENA, 'update menu_items set guest_price = 1 where id = $1 returning id', [ids.dosa])).toEqual([]);
+    await expect(query(null, `update businesses set catering = 'off'`)).rejects.toThrow(/permission denied/);
+    await query(ARUN, `update businesses set catering = 'off', catering_min_guests = 25, catering_notice_days = 3`);
+    await query(ARUN, 'update menu_items set guest_price = null');
+  });
+});
+
+describe('a dish made only for catering', () => {
+  const shown = async (caller: string | null) => {
+    const { m } = await one(caller, `select get_public_menu('arun-mess') as m`);
+    const { items, combos } = m as { items: { id: string; on_menu: boolean }[]; combos: unknown[] };
+    return { dosa: items.find((item) => item.id === ids.dosa)?.on_menu, combos: combos.length };
+  };
+  it('leaves the restaurant menu and its combos, and is hidden while catering is off', async () => {
+    await expect(query(ARUN, 'update menu_items set on_menu = false where id = $1', [ids.dosa])).rejects.toThrow(/check constraint/);
+    const { id } = await one(ARUN, `insert into menu_combos (business_id, name_en, price, item_ids) values ($1, 'Two dosas', 100, array[$2::uuid, $2::uuid]) returning id`, [ids.arunBiz, ids.dosa]);
+    const { combos } = await shown(null);
+    await query(ARUN, 'update menu_items set on_menu = false, guest_price = 40 where id = $1', [ids.dosa]);
+    expect(await shown(null)).toEqual({ dosa: undefined, combos: combos - 1 });
+    for (const mode of ['also', 'only']) {
+      await query(ARUN, 'update businesses set catering = $1', [mode]);
+      expect(await shown(null)).toEqual({ dosa: false, combos: combos - 1 });
+    }
+    await expect(query(ARUN, 'update menu_items set guest_price = null where id = $1', [ids.dosa])).rejects.toThrow(/check constraint/);
+    await query(ARUN, 'delete from menu_combos where id = $1', [id]);
+    await query(ARUN, 'update menu_items set on_menu = true, guest_price = null where id = $1', [ids.dosa]);
+    await query(ARUN, `update businesses set catering = 'off'`);
+  });
+});
+
+describe('catering packages', () => {
+  const add = (user: string, items: string[], price = 300) =>
+    one(user, `insert into catering_packages (business_id, name_en, price, item_ids) values ($1, 'Gold', $2, $3) returning id`, [ids.arunBiz, price, items]);
+  const shown = async () => ((await one(null, `select get_public_menu('arun-mess') as m`)).m as { packages: object[] }).packages;
+  it('belong to one restaurant and show only while every dish is on its catering menu', async () => {
+    const two = [ids.dosa, ids.dosa] as string[];
+    await expect(add(MEENA, two)).rejects.toThrow(/row-level security/);
+    await expect(add(ARUN, [ids.dosa as string])).rejects.toThrow(/check constraint/);
+    await expect(add(ARUN, two, -1)).rejects.toThrow(/check constraint/);
+    await expect(query(null, 'select * from catering_packages')).rejects.toThrow(/permission denied/);
+    const { id } = await add(ARUN, two);
+    expect(await query(MEENA, 'select * from catering_packages')).toEqual([]);
+    expect(await query(MEENA, 'update catering_packages set price = 1 where id = $1 returning id', [id])).toEqual([]);
+    const gold = { id, name_en: 'Gold', name_ta: '', about_en: '', about_ta: '', price: 300, item_ids: two };
+    await query(ARUN, 'update menu_items set guest_price = 40 where id = $1', [ids.dosa]);
+    expect(await shown()).toEqual([]);
+    await query(ARUN, `update businesses set catering = 'also'`);
+    expect(await shown()).toEqual([gold]);
+    await query(ARUN, 'update menu_items set guest_price = null where id = $1', [ids.dosa]);
+    expect(await shown()).toEqual([]);
+    await query(ARUN, `update businesses set catering = 'only'`);
+    expect(await shown()).toEqual([gold]);
+    await query(ARUN, 'update menu_items set available = false where id = $1', [ids.dosa]);
+    expect(await shown()).toEqual([]);
+    await query(ARUN, 'update menu_items set available = true where id = $1', [ids.dosa]);
+    for (const other of [ids.meenaDish, ids.hidden]) {
+      await query(ARUN, 'update catering_packages set item_ids = array[$1, $2]::uuid[]', [ids.dosa, other]);
+      expect(await shown()).toEqual([]);
+    }
+    await query(ARUN, 'delete from catering_packages where id = $1', [id]);
+    await query(ARUN, `update businesses set catering = 'off'`);
+  });
+});
+
 describe('data checks', () => {
   it.each(['https://g.page/r/CabcDEF/review', 'https://maps.app.goo.gl/abc123', 'https://search.google.com/local/writereview?placeid=ChIJ', 'https://www.google.com/maps/place/X', 'https://maps.google.com/?cid=123', ''])('accepts the review link %s', async (link) => {
     await expect(query(ARUN, 'update businesses set google_review_url = $1', [link])).resolves.toBeDefined();
   });
   it.each([
-    ['price', -1], ['price', 100001], ['food_type', 'vegan'], ['name_en', '  '], ['calories', -5], ['calories', 'NaN'],
+    ['price', -1], ['price', 100001], ['guest_price', -1], ['guest_price', 100001], ['guest_price', 'NaN'], ['food_type', 'vegan'], ['name_en', '  '], ['calories', -5], ['calories', 'NaN'],
     ['image_path', 'https://evil.example/x.png'], ['image_path', '../x.webp'],
   ])('rejects menu item %s = %s', async (column, value) => {
     await expect(query(ARUN, `update menu_items set ${column} = $1 where id = $2`, [value, ids.dosa])).rejects.toThrow(/check constraint/);
@@ -300,6 +380,7 @@ describe('data checks', () => {
     ['slug', 'Bad Slug'], ['slug', '-x-'], ['whatsapp', '+91 98400'], ['whatsapp', '0984001234'], ['theme', '<style>'], ['status', 'live'],
     ['brand_color', 'red'], ['brand_color', '#0C8A78'], ['template', '<style>'], ['template', 'biryani'], ['google_review_url', 'https://evil.example/g.page/'], ['google_review_url', 'http://g.page/r/x'],
     ['google_review_url', 'https://www.google.com/url?q=https://evil.example'], ['google_review_url', 'https://www.google.com.evil.example/maps/'], ['google_review_url', 'https://www.google.com/maps/../url?q=https://evil.example'], ['google_review_url', 'https://www.google.com/maps/%2e%2E/url?q=x'], ['google_review_url', 'https://www.google.com/maps/..\\url'], ['google_review_url', 'https://maps.google.com/url?q=https://evil.example'], ['google_review_url', 'https://share.google/abc'], ['google_review_url', 'javascript:alert(1)'],
+    ['catering', 'maybe'], ['catering_min_guests', 0], ['catering_min_guests', 10001], ['catering_notice_days', -1], ['catering_notice_days', 91],
     ['opening_hours', '[]'], ['opening_hours', '[[{"open":"25:00","close":"01:00"}],[],[],[],[],[],[]]'],
   ])('rejects business %s = %s', async (column, value) => {
     await expect(query(ARUN, `update businesses set ${column} = $1`, [value])).rejects.toThrow(/check constraint/);
@@ -315,10 +396,10 @@ describe('public menu', () => {
     expect(result?.categories).toHaveLength(1);
     expect(JSON.stringify(result)).not.toContain(ARUN);
     const keys = (value: unknown) => Object.keys(value as object).sort();
-    expect(keys(result)).toEqual(['business', 'categories', 'combos', 'items']);
-    expect(keys(result?.business)).toEqual(['address', 'brand_color', 'cover_path', 'default_language', 'description', 'description_ta', 'google_review_url', 'id', 'logo_path', 'name', 'opening_hours', 'phone', 'slug', 'status', 'template', 'theme', 'whatsapp']);
+    expect(keys(result)).toEqual(['business', 'categories', 'combos', 'items', 'packages']);
+    expect(keys(result?.business)).toEqual(['address', 'brand_color', 'catering', 'catering_min_guests', 'catering_notice_days', 'cover_path', 'default_language', 'description', 'description_ta', 'google_review_url', 'id', 'logo_path', 'name', 'opening_hours', 'phone', 'slug', 'status', 'template', 'theme', 'whatsapp']);
     expect(keys(result?.categories[0])).toEqual(['id', 'name_en', 'name_ta']);
-    expect(keys(result?.items[0])).toEqual(['allergens', 'available', 'calories', 'carbs_g', 'category_id', 'description_en', 'description_ta', 'fat_g', 'fibre_g', 'food_type', 'id', 'image_path', 'ingredients', 'name_en', 'name_ta', 'price', 'protein_g', 'serving_g', 'sodium_mg']);
+    expect(keys(result?.items[0])).toEqual(['allergens', 'available', 'calories', 'carbs_g', 'category_id', 'description_en', 'description_ta', 'fat_g', 'fibre_g', 'food_type', 'guest_price', 'id', 'image_path', 'ingredients', 'name_en', 'name_ta', 'on_menu', 'price', 'protein_g', 'serving_g', 'sodium_mg']);
   });
   it('keeps a draft to its owner', async () => {
     expect(await menu(null, 'meena-cafe')).toBeNull();

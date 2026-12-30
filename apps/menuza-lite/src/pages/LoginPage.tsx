@@ -12,6 +12,7 @@ import { emailError } from '../validation';
 
 const DEMO_DOORS = [
   { email: 'arun@demo.menuza', label: 'Open the demo dashboard', detail: 'As a restaurant owner: dishes, prices, QR codes', icon: 'M4 10l1.500-5h13L20 10M5 10v10h14V10M4 10h16M10 20v-5h4v5' },
+  { email: 'ravi@demo.menuza', label: 'See a caterer’s dashboard', detail: 'Functions only: dishes priced per person', icon: 'M3 13C6 6 14 4 21 6c0 8-6 13-13 12-3 0-5-2-5-5ZM3 13c6 0 12-2 18-7' },
   { email: 'priya@demo.menuza', label: 'See the Menuza team’s view', detail: 'As super admin: all restaurants and templates', icon: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6ZM9 12l2 2 4-4' },
 ];
 

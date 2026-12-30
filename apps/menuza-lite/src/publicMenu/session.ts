@@ -20,4 +20,4 @@ export function writeSession(key: string, value: string): void {
 }
 
 /** By the restaurant's id, because its web address may change while a customer is choosing. */
-export const sessionKey = (businessId: string, name: 'language' | 'cart' | 'prices' | 'view') => `menuza.menu.${businessId}.${name}`;
+export const sessionKey = (businessId: string, name: 'language' | 'cart' | 'prices' | 'view' | 'catering') => `menuza.menu.${businessId}.${name}`;

@@ -21,8 +21,8 @@ const yes = (value: boolean) => (value ? 'Yes' : 'No');
 
 /** Everything the restaurant typed and uploaded, read fresh. A picture that cannot be fetched is counted, not fatal. */
 export async function menuBackup(api: MenuzaApi, business: Business, at: Date): Promise<{ entries: ZipEntry[]; dishes: number; missing: number }> {
-  const [categories, items, combos, tables] = await Promise.all([
-    api.menu.listCategories(business.id), api.menu.listItems(business.id), api.menu.listCombos(business.id), api.tables.list(business.id),
+  const [categories, items, combos, packages, tables] = await Promise.all([
+    api.menu.listCategories(business.id), api.menu.listItems(business.id), api.menu.listCombos(business.id), api.menu.listPackages(business.id), api.tables.list(business.id),
   ]);
 
   const wanted: { path: string; name: string }[] = [];
@@ -57,7 +57,7 @@ export async function menuBackup(api: MenuzaApi, business: Business, at: Date): 
     const category = categories.find((row) => row.id === item.categoryId);
     return [
       category?.nameEn ?? '', category?.nameTa ?? '', yes(category?.enabled ?? false), item.nameEn, item.nameTa, item.descriptionEn, item.descriptionTa,
-      item.price, TYPES[item.foodType], yes(!item.available), item.ingredients, item.allergens,
+      item.price, yes(item.onMenu), item.guestPrice, TYPES[item.foodType], yes(!item.available), item.ingredients, item.allergens,
       item.servingG, item.calories, item.proteinG, item.carbsG, item.fatG, item.fibreG, item.sodiumMg, pictureOf.get(item.id) ?? '',
     ];
   };
@@ -73,12 +73,13 @@ export async function menuBackup(api: MenuzaApi, business: Business, at: Date): 
         `Menu backup of ${business.name}, saved on ${day}.`, '',
         'dishes.csv     Every dish. Opens in Excel or Google Sheets.',
         'combos.csv     Every combo.',
+        'packages.csv   Every catering package.',
         'pictures       Your logo, cover and dish photos.',
         'backup.json    An exact copy, with your restaurant details, hours and tables. Keep it: Menuza can use it to put your menu back.',
         '', 'Changing these files does not change your menu on Menuza.', '',
       ].join('\r\n')),
       text('dishes.csv', toCsv([
-        ['Category', 'Category in Tamil', 'Category shown', 'Dish', 'Dish in Tamil', 'Description', 'Description in Tamil', 'Price (INR)', 'Type', 'Sold out',
+        ['Category', 'Category in Tamil', 'Category shown', 'Dish', 'Dish in Tamil', 'Description', 'Description in Tamil', 'Price (INR)', 'On restaurant menu', 'Catering price per person (INR)', 'Type', 'Sold out',
           'Ingredients', 'Allergens', 'Serving (g)', 'Calories (kcal)', 'Protein (g)', 'Carbs (g)', 'Fat (g)', 'Fibre (g)', 'Sodium (mg)', 'Picture'],
         ...inOrder.map(dishRow),
       ])),
@@ -86,8 +87,12 @@ export async function menuBackup(api: MenuzaApi, business: Business, at: Date): 
         ['Combo', 'Combo in Tamil', 'Price (INR)', 'Dishes', 'Shown'],
         ...combos.map((combo) => [combo.nameEn, combo.nameTa, combo.price, combo.itemIds.map(nameOf).join(' + '), yes(combo.enabled)]),
       ])),
+      text('packages.csv', toCsv([
+        ['Package', 'Package in Tamil', 'Description', 'Description in Tamil', 'Price per person (INR)', 'Dishes', 'Shown'],
+        ...packages.map((pack) => [pack.nameEn, pack.nameTa, pack.aboutEn, pack.aboutTa, pack.price, pack.itemIds.map(nameOf).join(' + '), yes(pack.enabled)]),
+      ])),
       text('backup.json', JSON.stringify({
-        format: 'menuza-backup', version: 1, savedAt: at.toISOString(), business, categories, items, combos, tables,
+        format: 'menuza-backup', version: 1, savedAt: at.toISOString(), business, categories, items, combos, packages, tables,
         pictures: Object.fromEntries(wanted.map(({ path, name }) => [path, name])), logo, cover,
       }, null, 2)),
       ...pictures,

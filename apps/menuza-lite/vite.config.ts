@@ -15,6 +15,8 @@ const refuseSecrets: Plugin = {
 
 export default defineConfig({
   plugins: [react(), refuseSecrets],
+  // The menu card reader is loaded in parts, and only by the page that needs it.
+  worker: { format: 'es' },
   build: {
     target: 'es2022',
     // Fonts stay files: the security headers do not allow fonts written into a style sheet.

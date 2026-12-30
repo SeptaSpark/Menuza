@@ -8,7 +8,7 @@ import { FoodMark } from '../FoodMark';
 /** How the dish being typed will read on the customer's menu. */
 export function ItemPreview({ draft, pictureUrl }: { draft: ItemDraft; pictureUrl: string | null }) {
   const [language, setLanguage] = useState<Language>('en');
-  const price = parsePrice(draft.price);
+  const price = parsePrice(draft.onMenu ? draft.price : draft.guestPrice);
   const description = localized(language, draft.descriptionEn, draft.descriptionTa);
   return (
     <section className="item-preview" aria-label="Preview">
@@ -23,7 +23,7 @@ export function ItemPreview({ draft, pictureUrl }: { draft: ItemDraft; pictureUr
         <div>
           <FoodMark type={draft.foodType} language={language} showLabel />
           <p className="item-preview-name" lang={localizedLang(language, draft.nameTa)}>{localized(language, draft.nameEn, draft.nameTa) || 'Dish name'}</p>
-          <p>{price === null ? '₹ –' : formatInr(price)}</p>
+          <p>{price === null ? '₹ –' : formatInr(price)}{!draft.onMenu && (language === 'ta' ? <span lang="ta"> ஒருவருக்கு</span> : ' per person')}</p>
           {description && <p className="muted" lang={localizedLang(language, draft.descriptionTa)}>{description}</p>}
           {!draft.available && <span className="badge badge-off" lang={language}>{language === 'ta' ? 'தீர்ந்துவிட்டது' : 'Sold out'}</span>}
         </div>

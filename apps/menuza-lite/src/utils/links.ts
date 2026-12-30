@@ -9,6 +9,11 @@ export function menuPath(slug: string, tableCode?: string | null): string {
   return tableCode ? `${path}?table=${encodeURIComponent(tableCode)}` : path;
 }
 
+/** Where customers choose dishes for a function. */
+export function cateringPath(slug: string, tableCode?: string | null): string {
+  return menuPath(slug, tableCode).replace(/(?=\?|$)/, '/catering');
+}
+
 export function menuUrl(origin: string, slug: string, tableCode?: string | null): string {
   return origin.replace(/\/+$/, '') + menuPath(slug, tableCode);
 }

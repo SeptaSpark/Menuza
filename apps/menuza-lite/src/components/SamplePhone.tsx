@@ -1,6 +1,6 @@
-import biryani from '../assets/dishes/chicken-biryani.svg?url&no-inline';
-import dosa from '../assets/dishes/dosa.svg?url&no-inline';
-import coffee from '../assets/dishes/filter-coffee.svg?url&no-inline';
+import biryani from '../gallery/photos/chicken-biryani.webp?url&no-inline';
+import dosa from '../gallery/photos/masala-dosa.webp?url&no-inline';
+import coffee from '../gallery/photos/filter-coffee.webp?url&no-inline';
 import type { FoodType } from '../types';
 import { formatInr } from '../utils/money';
 import { FoodMark } from './FoodMark';

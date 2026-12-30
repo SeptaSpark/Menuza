@@ -21,8 +21,10 @@ const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'));
 const OverviewPage = lazy(() => import('./pages/OverviewPage'));
 const MenuItemsPage = lazy(() => import('./pages/MenuItemsPage'));
+const ScanMenuPage = lazy(() => import('./pages/ScanMenuPage'));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const CombosPage = lazy(() => import('./pages/CombosPage'));
+const CateringPage = lazy(() => import('./pages/CateringPage'));
 const QrCodesPage = lazy(() => import('./pages/QrCodesPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
@@ -42,7 +44,10 @@ export function App({ api }: { api: MenuzaApi }) {
         <ToastProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
-              <Route path="/m/:slug" element={<PublicMenuPage />} />
+              <Route path="/m/:slug" element={<PublicMenuPage />}>
+                <Route index element={null} />
+                <Route path="catering" element={null} />
+              </Route>
               <Route element={<AuthProvider><Outlet /></AuthProvider>}>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
@@ -64,8 +69,10 @@ export function App({ api }: { api: MenuzaApi }) {
                     <Route path="/dashboard" element={<DashboardLayout />}>
                       <Route index element={<OverviewPage />} />
                       <Route path="menu" element={<MenuItemsPage />} />
+                      <Route path="scan" element={<ScanMenuPage />} />
                       <Route path="categories" element={<CategoriesPage />} />
                       <Route path="combos" element={<CombosPage />} />
+                      <Route path="catering" element={<CateringPage />} />
                       <Route path="qr" element={<QrCodesPage />} />
                       <Route path="analytics" element={<AnalyticsPage />} />
                       <Route path="templates" element={<TemplatesPage />} />

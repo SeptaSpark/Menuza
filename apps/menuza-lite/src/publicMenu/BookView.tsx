@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Link } from 'react-router';
 import { MenuArt } from '../templates/MenuArt';
 import type { Language, PublicBusiness, PublicCategory } from '../types';
 import { localized, localizedLang } from '../utils/localized';
-import { ChevronIcon } from './Icons';
+import { ChevronIcon, LeafIcon } from './Icons';
 import { ContactLinks, HoursTable, OpenStatus, ReviewLink } from './MenuHeader';
 import { MenuImage } from './MenuImage';
 import { COVER, VISIT, type MenuSection } from './menuModel';
@@ -12,6 +13,8 @@ import { usePageDrag } from './usePageDrag';
 
 interface Props {
   business: PublicBusiness;
+  /** Where the page for functions is, or null when there is none. */
+  catering: string | null;
   tableCode: string | null;
   /** What the book holds, in order: the cover, the categories, then how to find the restaurant. */
   pages: PublicCategory[];
@@ -38,7 +41,7 @@ const slice = (section: MenuSection, from: number, to?: number): MenuSection => 
 });
 
 /** The menu as a book whose pages turn. On wide screens turned pages lie open on the left. */
-export function BookView({ business, tableCode, pages, sections, language, current, onTurn, bookmark, renderDishes, colophon }: Props) {
+export function BookView({ business, catering, tableCode, pages, sections, language, current, onTurn, bookmark, renderDishes, colophon }: Props) {
   const t = STRINGS[language];
   const book = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -86,7 +89,7 @@ export function BookView({ business, tableCode, pages, sections, language, curre
     goTo(target);
   };
   const front = ({ entry: { id, nameEn, nameTa }, section, from, part, parts }: Leaf, index: number) => {
-    if (id === COVER) return <Cover business={business} tableCode={tableCode} language={language} onOpen={() => goTo(1)} />;
+    if (id === COVER) return <Cover business={business} catering={catering} tableCode={tableCode} language={language} onOpen={() => goTo(1)} />;
     return (
       <div className="pm-face pm-page">
         <div className="pm-page-head">
@@ -158,7 +161,7 @@ export function BookView({ business, tableCode, pages, sections, language, curre
   );
 }
 
-function Cover({ business, tableCode, language, onOpen }: { business: PublicBusiness; tableCode: string | null; language: Language; onOpen: () => void }) {
+function Cover({ business, catering, tableCode, language, onOpen }: { business: PublicBusiness; catering: string | null; tableCode: string | null; language: Language; onOpen: () => void }) {
   const t = STRINGS[language];
   const description = localized(language, business.description, business.descriptionTa);
   // Smaller letters, so that the address still fits on a small phone.
@@ -168,11 +171,8 @@ function Cover({ business, tableCode, language, onOpen }: { business: PublicBusi
       <MenuImage path={business.coverPath} width={1000} height={1200} className="pm-book-art" eager fallback={<MenuArt template={business.template} />} />
       <div className="pm-book-frame">
         <div className="pm-book-text">
-          <p className="pm-book-kind">{t.digitalMenu}</p>
           <div>
-            <div className="pm-crest">
-              <MenuImage path={business.logoPath} width={76} height={76} className="pm-logo" eager fallback={<span aria-hidden="true">{[...business.name][0]}</span>} />
-            </div>
+            {business.logoPath && <div className="pm-crest"><MenuImage path={business.logoPath} width={76} height={76} className="pm-logo" eager fallback={<span aria-hidden="true">{[...business.name][0]}</span>} /></div>}
             <p className="pm-book-name" lang="en">{business.name}</p>
             {description && <p className="pm-book-about" lang={localizedLang(language, business.descriptionTa)}>{description}</p>}
           </div>
@@ -182,7 +182,10 @@ function Cover({ business, tableCode, language, onOpen }: { business: PublicBusi
             {business.address && <p lang="en">{business.address}</p>}
           </div>
         </div>
-        <button type="button" onClick={onOpen}>{t.openBook}<ChevronIcon /></button>
+        <div className="pm-book-doors">
+          <button type="button" onClick={onOpen}>{t.openBook}<ChevronIcon /></button>
+          {catering && <Link className="pm-book-catering" to={catering} aria-label={t.catering}><LeafIcon />{t.cateringShort}</Link>}
+        </div>
       </div>
     </div>
   );

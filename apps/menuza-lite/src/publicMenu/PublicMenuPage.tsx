@@ -1,13 +1,18 @@
-import { useParams, useSearchParams } from 'react-router';
-import { Button } from '../components/Button';
+import { lazy, Suspense, useRef } from 'react';
+import { useMatch, useParams, useSearchParams } from 'react-router';
+import { Button, LinkButton } from '../components/Button';
 import { DemoBanner } from '../components/DemoBanner';
 import { Kolam } from '../components/Kolam';
 import { usePageTitle } from '../hooks/usePageTitle';
 import '../styles/public-menu.css';
-import { normalizeTableCode } from '../utils/links';
+import { menuPath, normalizeTableCode } from '../utils/links';
+import { cateringStrings } from './cateringStrings';
 import { MenuView } from './MenuView';
 import { STRINGS } from './strings';
 import { usePublicMenu } from './usePublicMenu';
+
+// Most customers only want the menu, so this is fetched when it is asked for.
+const CateringView = lazy(() => import('./CateringView'));
 
 export default function PublicMenuPage() {
   const slug = useParams().slug ?? '';
@@ -18,7 +23,14 @@ export default function PublicMenuPage() {
 
 function MenuLoader({ slug, tableCode }: { slug: string; tableCode: string | null }) {
   const { data: menu, error, loading, reload, setData, fetchMenu } = usePublicMenu(slug);
-  if (menu) return <MenuView menu={menu} tableCode={tableCode} fetchMenu={fetchMenu} onMenu={setData} />;
+  const wantsCatering = useMatch('/m/:slug/catering') !== null;
+  const opened = useRef(false);
+  if (menu) {
+    const { catering } = menu.business;
+    const props = { menu, tableCode, opened, fetchMenu, onMenu: setData };
+    if (catering === 'only' || (wantsCatering && catering === 'also')) return <Suspense fallback={<MenuSkeleton />}><CateringView {...props} /></Suspense>;
+    return wantsCatering ? <NoCatering path={menuPath(menu.business.slug, tableCode)} /> : <MenuView {...props} />;
+  }
   if (loading) return <MenuSkeleton />;
   return error ? <Message title="loadFailedTitle" body="loadFailedBody" onRetry={reload} /> : <Message title="unavailableTitle" body="unavailableBody" />;
 }
@@ -32,6 +44,21 @@ function MenuSkeleton() {
         {Array.from({ length: 5 }, (_, index) => <div key={index} className="pm-bones"><i /><i /><i /></div>)}
       </div>
     </div>
+  );
+}
+
+/** A link to the catering page outlived the catering. */
+function NoCatering({ path }: { path: string }) {
+  const { en, ta } = cateringStrings;
+  usePageTitle(en.offTitle);
+  return (
+    <><DemoBanner />
+    <main className="pm pm-message">
+      <div className="pm-message-art"><Kolam /></div>
+      <h1>{en.offTitle}</h1>
+      <h2 lang="ta">{ta.offTitle}</h2>
+      <LinkButton variant="primary" to={path}>{en.seeMenu} · <span lang="ta">{ta.seeMenu}</span></LinkButton>
+    </main></>
   );
 }
 

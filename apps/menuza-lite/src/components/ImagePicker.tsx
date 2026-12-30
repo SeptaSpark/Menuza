@@ -1,17 +1,30 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { PhotoLibrary } from '../gallery/PhotoLibrary';
+import type { LibraryPhoto } from '../gallery/photos';
 import { IMAGE_TYPES, imageFileError } from '../utils/image';
 import { Button } from './Button';
 
 /** undefined = keep the saved picture, null = remove it, File = replace it when the form is saved. */
 export type ImageChange = File | null | undefined;
 
-interface Props { label: string; hint?: string; savedUrl: string | null; change: ImageChange; onChange: (change: ImageChange) => void; shape?: 'square' | 'wide' }
+interface Props {
+  label: string;
+  hint?: string;
+  savedUrl: string | null;
+  change: ImageChange;
+  onChange: (change: ImageChange) => void;
+  shape?: 'square' | 'wide';
+  /** Photos of ours to choose from instead of uploading. Nothing is offered when there are none. */
+  library?: { photos: readonly LibraryPhoto[]; dishNames: readonly string[] };
+}
 
-export function ImagePicker({ label, hint, savedUrl, change, onChange, shape = 'square' }: Props) {
+export function ImagePicker({ label, hint, savedUrl, change, onChange, shape = 'square', library }: Props) {
   const id = useId();
   const [error, setError] = useState<string | null>(null);
   const beforeLast = useRef<ImageChange>(undefined);
   const [preview, setPreview] = useState<string | null>(null);
+  const [browsing, setBrowsing] = useState(false);
+  const [example, setExample] = useState<{ file: File; name: string } | null>(null);
 
   useEffect(() => {
     if (!change) return setPreview(null);
@@ -50,10 +63,23 @@ export function ImagePicker({ label, hint, savedUrl, change, onChange, shape = '
               }}
             />
           </label>
+          {library && library.photos.length > 0 && <Button aria-haspopup="dialog" onClick={() => setBrowsing(true)}>Choose from our photos</Button>}
           {shown && <Button variant="quiet" onClick={() => { setError(null); onChange(savedUrl ? null : undefined); }}>Remove</Button>}
         </div>
       </div>
+      {library && <div className="field-hint" role="status">{example && example.file === change && `Example photo of ${example.name} chosen. A photo of your own dish is best.`}</div>}
       {error && <div className="field-error" id={`${id}-error`} role="alert">{error}</div>}
+      {browsing && library && (
+        <PhotoLibrary
+          photos={library.photos} dishNames={library.dishNames} onClose={() => setBrowsing(false)}
+          onChoose={(file, photo) => {
+            setError(null);
+            setExample({ file, name: photo.nameEn });
+            beforeLast.current = change;
+            onChange(file);
+          }}
+        />
+      )}
     </div>
   );
 }

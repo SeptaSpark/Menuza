@@ -12,6 +12,7 @@ language sql stable security definer set search_path = '' as $$
       'opening_hours', b.opening_hours, 'logo_path', b.logo_path, 'cover_path', b.cover_path,
       'default_language', b.default_language, 'theme', b.theme, 'brand_color', b.brand_color, 'template', b.template,
       'google_review_url', b.google_review_url,
+      'catering', b.catering, 'catering_min_guests', b.catering_min_guests, 'catering_notice_days', b.catering_notice_days,
       -- A suspended menu is again only a preview for its owner.
       'status', case when b.suspended_at is null then b.status else 'draft' end
     ),
@@ -25,14 +26,14 @@ language sql stable security definer set search_path = '' as $$
       select jsonb_agg(jsonb_build_object(
         'id', i.id, 'category_id', i.category_id, 'name_en', i.name_en, 'name_ta', i.name_ta,
         'description_en', i.description_en, 'description_ta', i.description_ta,
-        'price', i.price, 'food_type', i.food_type, 'available', i.available,
+        'price', i.price, 'guest_price', case when b.catering = 'also' then i.guest_price end, 'on_menu', i.on_menu, 'food_type', i.food_type, 'available', i.available,
         'image_path', i.image_path, 'ingredients', i.ingredients, 'allergens', i.allergens,
         'serving_g', i.serving_g, 'calories', i.calories, 'protein_g', i.protein_g,
         'carbs_g', i.carbs_g, 'fat_g', i.fat_g, 'fibre_g', i.fibre_g, 'sodium_mg', i.sodium_mg
       ) order by i.position, i.created_at)
       from public.menu_items i
       join public.menu_categories c on c.id = i.category_id and c.enabled
-      where i.business_id = b.id
+      where i.business_id = b.id and (i.on_menu or b.catering <> 'off')
     ), '[]'::jsonb),
     'combos', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -44,7 +45,24 @@ language sql stable security definer set search_path = '' as $$
         where not exists (
           select 1 from public.menu_items i
           join public.menu_categories c on c.id = i.category_id and c.enabled
+          where i.id = wanted.id and i.business_id = b.id and i.on_menu
+        )
+      )
+    ), '[]'::jsonb),
+    -- Only packages whose every dish is on the catering menu now.
+    'packages', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', p.id, 'name_en', p.name_en, 'name_ta', p.name_ta, 'about_en', p.about_en, 'about_ta', p.about_ta,
+        'price', p.price, 'item_ids', p.item_ids
+      ) order by p.created_at, p.id)
+      from public.catering_packages p
+      where p.business_id = b.id and p.enabled and b.catering <> 'off' and not exists (
+        select 1 from unnest(p.item_ids) wanted(id)
+        where not exists (
+          select 1 from public.menu_items i
+          join public.menu_categories c on c.id = i.category_id and c.enabled
           where i.id = wanted.id and i.business_id = b.id
+            and case when b.catering = 'only' then i.available else i.guest_price is not null end
         )
       )
     ), '[]'::jsonb)

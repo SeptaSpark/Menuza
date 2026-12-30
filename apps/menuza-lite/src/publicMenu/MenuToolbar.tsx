@@ -23,6 +23,15 @@ interface Props {
   } | null;
 }
 
+export function LanguageSwitch({ language, onLanguage }: Pick<Props, 'language' | 'onLanguage'>) {
+  return (
+    <div className="pm-segmented" role="group" aria-label={STRINGS[language].language}>
+      <button type="button" lang="en" aria-pressed={language === 'en'} aria-label="English" onClick={() => onLanguage('en')}><span className="pm-wide">English</span><span className="pm-narrow">EN</span></button>
+      <button type="button" lang="ta" aria-pressed={language === 'ta'} onClick={() => onLanguage('ta')}>தமிழ்</button>
+    </div>
+  );
+}
+
 export function MenuToolbar({ language, onLanguage, view, browse }: Props) {
   const t = STRINGS[language];
   const [searching, setSearching] = useState(false);
@@ -40,10 +49,7 @@ export function MenuToolbar({ language, onLanguage, view, browse }: Props) {
   return (
     <div className="pm-toolbar">
       <div className="pm-controls">
-        <div className="pm-segmented" role="group" aria-label={t.language}>
-          <button type="button" lang="en" aria-pressed={language === 'en'} aria-label="English" onClick={() => onLanguage('en')}><span className="pm-wide">English</span><span className="pm-narrow">EN</span></button>
-          <button type="button" lang="ta" aria-pressed={language === 'ta'} onClick={() => onLanguage('ta')}>தமிழ்</button>
-        </div>
+        <LanguageSwitch language={language} onLanguage={onLanguage} />
         {browse && (
           <>
             <button type="button" className="pm-veg" aria-pressed={browse.vegOnly} onClick={() => browse.onVegOnly(!browse.vegOnly)}>

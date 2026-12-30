@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { PHOTOS } from '../../gallery/photos';
+import { useBusiness } from '../../auth/BusinessProvider';
 import { errorMessage } from '../../services/api';
 import { useApi } from '../../services/ApiProvider';
 import type { Category, FoodType, MenuItem, MenuItemInput } from '../../types';
@@ -33,16 +34,20 @@ interface Props {
   item: MenuItem | null;
   categories: Category[];
   defaultCategoryId: string;
+  /** A new dish starts on the catering menu only. */
+  forCatering?: boolean;
   onSaved: (item: MenuItem) => void;
   onDelete: (item: MenuItem) => Promise<void>;
   onClose: () => void;
 }
 
-export function ItemForm({ businessId, item, categories, defaultCategoryId, onSaved, onDelete, onClose }: Props) {
+export function ItemForm({ businessId, item, categories, defaultCategoryId, forCatering = false, onSaved, onDelete, onClose }: Props) {
   const api = useApi();
   const notify = useToast();
+  const { catering } = useBusiness().business;
+  const twoMenus = catering === 'also';
   const { formRef, focusInvalid } = useFocusInvalid();
-  const [initial] = useState<ItemDraft>(() => (item ? toItemDraft(item) : newItemDraft(defaultCategoryId)));
+  const [initial] = useState<ItemDraft>(() => (item ? toItemDraft(item, catering) : newItemDraft(defaultCategoryId, forCatering)));
   const [draft, setDraft] = useState(initial);
   const [newId] = useState(() => crypto.randomUUID());
   const [picture, setPicture] = useState<ImageChange>(undefined);
@@ -58,7 +63,7 @@ export function ItemForm({ businessId, item, categories, defaultCategoryId, onSa
     setDraft((old) => ({ ...old, ...patch }));
     setErrors((old) => {
       const next = { ...old };
-      for (const field of Object.keys(patch)) delete next[field as keyof ItemDraft];
+      for (const field of Object.keys(patch)) delete next[field as keyof MenuItemInput];
       return next;
     });
   };
@@ -72,7 +77,7 @@ export function ItemForm({ businessId, item, categories, defaultCategoryId, onSa
     event.preventDefault();
     if (busy) return;
     setFormError(null);
-    const checked = validateItem(draft);
+    const checked = validateItem(twoMenus || draft.onMenu ? draft : { ...draft, guestPrice: draft.price });
     if (!checked.ok) {
       setErrors(checked.errors);
       return focusInvalid();
@@ -87,7 +92,7 @@ export function ItemForm({ businessId, item, categories, defaultCategoryId, onSa
         const changes = { ...changedFields<MenuItemInput>(before, { ...checked.value, imagePath: item.imagePath }), ...(imagePath !== undefined && { imagePath }) };
         return Object.keys(changes).length ? api.menu.updateItem(item.id, changes) : item;
       });
-      notify(item ? `${saved.nameEn} saved.` : `${saved.nameEn} added to your menu.`);
+      notify(item ? `${saved.nameEn} saved.` : `${saved.nameEn} added to your ${twoMenus && !saved.onMenu ? 'catering ' : ''}menu.`);
       onSaved(saved);
       onClose();
     } catch (cause) {
@@ -110,8 +115,9 @@ export function ItemForm({ businessId, item, categories, defaultCategoryId, onSa
                 <TextField label="Name in English" value={draft.nameEn} error={errors.nameEn} onChange={(event) => change({ nameEn: event.target.value })} />
                 <TextField label="Name in Tamil" optional lang="ta" value={draft.nameTa} error={errors.nameTa} onChange={(event) => change({ nameTa: event.target.value })} />
               </div>
+              {twoMenus && <MenusField draft={draft} errors={errors} wasOnMenu={Boolean(item?.onMenu)} onChange={change} />}
               <div className="form-grid">
-                <TextField label="Price" prefix="₹" inputMode="decimal" autoComplete="off" value={draft.price} error={errors.price} onChange={(event) => change({ price: event.target.value })} />
+                {!twoMenus && <TextField label="Price" prefix="₹" inputMode="decimal" autoComplete="off" value={draft.price} error={errors.price} onChange={(event) => change({ price: event.target.value })} />}
                 <SelectField label="Category" value={draft.categoryId} error={errors.categoryId} onChange={(event) => change({ categoryId: event.target.value })}>
                   {categories.map((category) => <option key={category.id} value={category.id}>{category.nameEn}{category.enabled ? '' : ' (hidden)'}</option>)}
                 </SelectField>
@@ -127,7 +133,7 @@ export function ItemForm({ businessId, item, categories, defaultCategoryId, onSa
                   ))}
                 </div>
               </fieldset>
-              <Switch label="Available now" checked={draft.available} onChange={(available) => change({ available })} />
+              {(draft.onMenu || !twoMenus) && <Switch label="Available now" checked={draft.available} onChange={(available) => change({ available })} />}
               <div className="form-grid">
                 <TextArea label="Description in English" optional value={draft.descriptionEn} error={errors.descriptionEn} onChange={(event) => change({ descriptionEn: event.target.value })} />
                 <TextArea label="Description in Tamil" optional lang="ta" value={draft.descriptionTa} error={errors.descriptionTa} onChange={(event) => change({ descriptionTa: event.target.value })} />
@@ -159,6 +165,29 @@ export function ItemForm({ businessId, item, categories, defaultCategoryId, onSa
         </ConfirmDialog>
       )}
     </>
+  );
+}
+
+/** For a restaurant that also caters: which of its two menus the dish is on, each with its own price. */
+function MenusField({ draft, errors, wasOnMenu, onChange }: ExtraProps & { wasOnMenu: boolean }) {
+  const problem = useId();
+  const pick = (patch: Partial<ItemDraft>) => onChange({ onMenu: draft.onMenu, ...patch });
+  return (
+    <fieldset className="plain-fieldset">
+      <legend className="field-label">Which menu is it on?</legend>
+      <div className="dish-menus">
+        <div className="dish-menu">
+          <label><input type="checkbox" checked={draft.onMenu} aria-invalid={errors.onMenu ? true : undefined} aria-describedby={errors.onMenu ? problem : undefined} onChange={(event) => pick({ onMenu: event.target.checked })} />Restaurant menu</label>
+          {draft.onMenu && <TextField label="Price for one plate" prefix="₹" inputMode="decimal" autoComplete="off" value={draft.price} error={errors.price} onChange={(event) => onChange({ price: event.target.value })} />}
+        </div>
+        <div className="dish-menu">
+          <label><input type="checkbox" checked={draft.onCatering} onChange={(event) => pick({ onCatering: event.target.checked })} />Catering menu</label>
+          {draft.onCatering && <TextField label="Price per person" prefix="₹" inputMode="decimal" autoComplete="off" value={draft.guestPrice} error={errors.guestPrice} onChange={(event) => onChange({ guestPrice: event.target.value })} />}
+        </div>
+      </div>
+      {errors.onMenu && <p className="field-error" id={problem}>{errors.onMenu}</p>}
+      {wasOnMenu && !draft.onMenu && <p className="field-hint">Restaurant customers will no longer see it. A combo with this dish is hidden until you edit the combo.</p>}
+    </fieldset>
   );
 }
 

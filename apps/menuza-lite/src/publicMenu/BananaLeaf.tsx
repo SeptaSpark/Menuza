@@ -30,10 +30,10 @@ function LeafDrawing() {
   );
 }
 
-interface Props { dishes: Offer[]; language: Language; t: CateringStrings; onRemove?: (id: string) => void }
+interface Props { dishes: Offer[]; language: Language; t: CateringStrings; onRemove?: (id: string) => void; /** Dishes of a package, which stay as long as it does. */ fixed?: readonly string[] }
 
 /** The chosen dishes as they would be served. With `onRemove` a tap takes one off; without it the leaf is only a picture. */
-export function BananaLeaf({ dishes, language, t, onRemove }: Props) {
+export function BananaLeaf({ dishes, language, t, onRemove, fixed = [] }: Props) {
   const { served, left } = layLeaf(dishes);
   return (
     <section className="ct-table" aria-label={t.leafLabel}>
@@ -44,7 +44,7 @@ export function BananaLeaf({ dishes, language, t, onRemove }: Props) {
           const lang = localizedLang(language, dish.nameTa);
           const place = { left: `${x}%`, top: `${y}%`, width: `${size}%` };
           const food = <MenuImage path={dish.imagePath} width={80} height={80} className="ct-food" eager fallback={<span className="ct-food ct-no-photo" lang={lang} aria-hidden="true"><b>{name}</b><i>{[...name][0]}</i></span>} />;
-          return onRemove
+          return onRemove && !fixed.includes(dish.id)
             ? <button key={dish.id} type="button" className="ct-serving" style={place} title={name} aria-label={t.takeOff(name)} onClick={() => onRemove(dish.id)}>{food}<span className="ct-off" aria-hidden="true">×</span></button>
             : <span key={dish.id} className="ct-serving" style={place} title={name}>{food}</span>;
         })}

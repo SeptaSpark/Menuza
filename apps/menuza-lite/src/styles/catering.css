@@ -129,6 +129,27 @@
 .ct-rows button:focus-visible { box-shadow: inset 0 0 0 3px var(--ink); border-radius: 20px; }
 @media (hover: hover) { .ct-tiles button:hover:not(:disabled) { transform: translateY(-3px); } }
 
+/* Packages: side by side, with the next one peeking in on a phone. */
+.ct-packs h3 { color: var(--theme-deep); font-size: 1.375rem; }
+.ct-packs > ul { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: min(300px, 84%); gap: 14px; margin: 12px calc(-1 * var(--side)) 0; padding: 4px var(--side) 18px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); list-style: none; }
+.ct-pack { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--paper); box-shadow: var(--soft); scroll-snap-align: start; }
+.ct-pack-on { box-shadow: 0 0 0 3px var(--leaf-green), var(--soft); }
+.ct-pack-pictures { display: flex; }
+.ct-pack-picture { width: 58px; height: 58px; object-fit: cover; border-radius: 50%; border: 3px solid var(--paper); }
+.ct-pack-picture + .ct-pack-picture { margin-left: -14px; }
+.ct-pack h4, .ct-pack p { margin: 0; }
+.ct-pack h4 { font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+.ct-pack h4 .food-mark { display: inline-flex; vertical-align: -1px; }
+.ct-pack-price strong { color: var(--gold-ink); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.ct-pack-count { font-weight: 650; }
+.ct-pack-dishes { flex: 1; margin: 0; padding-left: 20px; }
+.ct-pack-dishes li { overflow-wrap: anywhere; }
+.ct-pack .btn { width: 100%; }
+.ct-pack .btn[aria-pressed='true'] { background: var(--leaf-green); border-color: var(--leaf-green); color: #fff; }
+.ct-pack-next { display: grid; gap: 8px; justify-items: start; }
+.ct .ct-packed:disabled { opacity: 1; }
+.ct .ct-in-pack { color: var(--leaf-green); font-size: 0.9375rem; line-height: 1.3; }
+
 /* The price floats over the dishes. */
 .ct-bar { position: sticky; bottom: 0; z-index: 12; padding: 6px 10px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
 .ct-bar-inside { display: flex; align-items: center; gap: 12px; max-width: 620px; margin: 0 auto; padding: 10px 10px 10px 20px; border-radius: 22px; background: var(--night); color: #fff; box-shadow: 0 14px 34px rgb(20 10 5 / 38%); pointer-events: auto; }

@@ -36,7 +36,7 @@ export function BackupPanel() {
     <section className="card publish-panel">
       <div>
         <h2>Menu backup</h2>
-        <p className="muted">Saves your dishes, prices, combos and pictures to this device as one file. Do this once a month, and before big changes.</p>
+        <p className="muted">Saves your dishes, prices, combos, packages and pictures to this device as one file. Do this once a month, and before big changes.</p>
       </div>
       <Button busy={busy} onClick={() => void download()}>Download backup</Button>
     </section>

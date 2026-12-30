@@ -2,11 +2,11 @@ import type { AnalyticsDays, AnalyticsSummary, Business, Language, SessionUser }
 import { imageExtension, prepareImage } from '../../utils/image';
 import { byTableCode, normalizeTableCode } from '../../utils/links';
 import { ApiError, MAX_OLD_ADDRESSES, TOO_MANY_ADDRESSES, type MenuzaApi } from '../api';
-import { drawnUrl } from './demoArt';
+import { samplePhotoUrl } from './demoArt';
 import { createDemoDb, type DemoDb, type StoredEvent } from './demoData';
 
-const DB_KEY = 'menuza.demo.v10.db';
-const SESSION_KEY = 'menuza.demo.v10.session';
+const DB_KEY = 'menuza.demo.v14.db';
+const SESSION_KEY = 'menuza.demo.v14.session';
 const DAY = 86_400_000;
 const IST = 330 * 60_000;
 
@@ -65,6 +65,9 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
   const mine = (db: DemoDb): Business | undefined => {
     const user = requireUser();
     return db.businesses.find((business) => business.ownerId === user.id);
+  };
+  const requireAMenu = ({ onMenu, guestPrice }: { onMenu: boolean; guestPrice: number | null }) => {
+    if (!onMenu && guestPrice === null) throw new ApiError('validation', 'A dish that is only for catering needs a price per person.');
   };
   const requireAdmin = (db: DemoDb) => {
     const { id } = requireUser();
@@ -208,6 +211,7 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
         write((db) => {
           requireMine(db, businessId);
           findMine(db, db.categories, input.categoryId);
+          requireAMenu(input);
           if (db.items.some((item) => item.id === id)) return Object.assign(findMine(db, db.items, id), input);
           const item = { ...input, id, businessId, position: nextPosition(db.items, businessId) };
           db.items.push(item);
@@ -216,7 +220,9 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
       updateItem: async (id, patch) =>
         write((db) => {
           if (patch.categoryId) findMine(db, db.categories, patch.categoryId);
-          return Object.assign(findMine(db, db.items, id), patch);
+          const item = findMine(db, db.items, id);
+          requireAMenu({ ...item, ...patch });
+          return Object.assign(item, patch);
         }),
       deleteItem: async (id) =>
         write((db) => {
@@ -242,6 +248,25 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
         write((db) => {
           findMine(db, db.combos, id);
           db.combos = db.combos.filter((combo) => combo.id !== id);
+        }),
+      listPackages: async (businessId) => {
+        const db = read();
+        requireMine(db, businessId);
+        return db.packages.filter((row) => row.businessId === businessId);
+      },
+      createPackage: async (businessId, input, id = crypto.randomUUID()) =>
+        write((db) => {
+          requireMine(db, businessId);
+          if (db.packages.some((row) => row.id === id)) return Object.assign(findMine(db, db.packages, id), input);
+          const row = { ...input, id, businessId };
+          db.packages.push(row);
+          return row;
+        }),
+      updatePackage: async (id, patch) => write((db) => Object.assign(findMine(db, db.packages, id), patch)),
+      deletePackage: async (id) =>
+        write((db) => {
+          findMine(db, db.packages, id);
+          db.packages = db.packages.filter((row) => row.id !== id);
         }),
     },
 
@@ -281,11 +306,11 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
         if (url) URL.revokeObjectURL(url);
         pictures.delete(path);
       },
-      url: (path) => (path && (pictures.get(path)?.url ?? drawnUrl(path))) || null,
+      url: (path) => (path && (pictures.get(path)?.url ?? samplePhotoUrl(path))) || null,
       async download(path) {
         const picture = pictures.get(path);
-        const drawing = drawnUrl(path);
-        if (drawing) return new Uint8Array(await (await fetch(drawing)).arrayBuffer());
+        const sample = samplePhotoUrl(path);
+        if (sample) return new Uint8Array(await (await fetch(sample)).arrayBuffer());
         if (!picture) throw new ApiError('not_found', 'The picture could not be downloaded.');
         return new Uint8Array(await picture.blob.arrayBuffer());
       },
@@ -299,9 +324,10 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
         const { ownerId: _owner, createdAt: _since, allowedTemplates: _allowed, suspended, ...publicBusiness } = business;
         const categories = db.categories.filter((row) => row.businessId === business.id && row.enabled).sort(byPosition);
         const visible = new Set(categories.map((category) => category.id));
-        const items = db.items.filter((item) => visible.has(item.categoryId)).sort(byPosition)
+        const items = db.items.filter((item) => visible.has(item.categoryId) && (item.onMenu || business.catering !== 'off')).sort(byPosition)
           .map((item) => ({ ...item, guestPrice: business.catering === 'also' ? item.guestPrice : null }));
-        const onMenu = new Set(items.map((item) => item.id));
+        const catered = new Set(items.filter((item) => (business.catering === 'only' ? item.available : item.guestPrice !== null)).map((item) => item.id));
+        const onMenu = new Set(items.filter((item) => item.onMenu).map((item) => item.id));
         return {
           business: { ...publicBusiness, status: suspended ? 'draft' : business.status },
           categories,
@@ -309,6 +335,9 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
           combos: db.combos
             .filter((combo) => combo.businessId === business.id && combo.enabled && combo.itemIds.every((id) => onMenu.has(id)))
             .map(({ id, nameEn, nameTa, price, itemIds }) => ({ id, nameEn, nameTa, price, itemIds })),
+          packages: db.packages
+            .filter((pack) => pack.businessId === business.id && pack.enabled && pack.itemIds.every((id) => catered.has(id)))
+            .map(({ businessId: _business, enabled: _enabled, ...pack }) => pack),
         };
       },
       async track(event) {

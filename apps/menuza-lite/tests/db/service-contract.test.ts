@@ -18,7 +18,7 @@ const business = (slug: string, patch: Partial<BusinessInput> = {}): BusinessInp
   defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '', status: 'draft', ...NO_CATERING, ...patch,
 });
 const dish = (categoryId: string, patch: Partial<MenuItemInput> = {}): MenuItemInput => ({
-  categoryId, nameEn: 'Dosa', nameTa: 'தோசை', descriptionEn: '', descriptionTa: '', price: 90.5, guestPrice: null, foodType: 'veg', available: true,
+  categoryId, nameEn: 'Dosa', nameTa: 'தோசை', descriptionEn: '', descriptionTa: '', price: 90.5, guestPrice: null, onMenu: true, foodType: 'veg', available: true,
   imagePath: null, ingredients: '', allergens: '', servingG: null, calories: null, proteinG: null, carbsG: null, fatG: null, fibreG: null, sodiumMg: null, ...patch,
 });
 
@@ -125,6 +125,24 @@ describe.each([
     const look = { brandColor: '#7a1f5c', googleReviewUrl: 'https://g.page/r/abc/review' };
     expect(await arun.business.update(mess.id, look)).toMatchObject(look);
     expect((await customer.publicMenu.get('arun-test'))?.business).toMatchObject(look);
+
+    // Packages
+    const gold = { nameEn: 'Gold', nameTa: 'கோல்ட்', aboutEn: 'For weddings', aboutTa: '', price: 350.5, itemIds: [dosa.id, coffee.id], enabled: true };
+    const pack = await arun.menu.createPackage(mess.id, gold);
+    expect(pack).toMatchObject(gold);
+    expect(await arun.menu.createPackage(mess.id, { ...gold, price: 340 }, pack.id)).toMatchObject({ id: pack.id, price: 340 });
+    expect(await arun.menu.listPackages(mess.id)).toHaveLength(1);
+    await expect(meena.menu.updatePackage(pack.id, { price: 1 })).rejects.toMatchObject({ code: 'not_found' });
+    await arun.business.update(mess.id, { catering: 'also' });
+    for (const { id } of [dosa, coffee]) await arun.menu.updateItem(id, { guestPrice: 20 });
+    const { enabled: _on, ...publicGold } = gold;
+    expect((await customer.publicMenu.get('arun-test'))?.packages).toEqual([{ ...publicGold, id: pack.id, price: 340 }]);
+    await arun.menu.updatePackage(pack.id, { enabled: false });
+    expect((await customer.publicMenu.get('arun-test'))?.packages).toEqual([]);
+    await arun.menu.deletePackage(pack.id);
+    expect(await arun.menu.listPackages(mess.id)).toEqual([]);
+    for (const { id } of [dosa, coffee]) await arun.menu.updateItem(id, { guestPrice: null });
+    await arun.business.update(mess.id, { catering: 'off' });
 
     // Combos
     const lunch = { nameEn: 'Lunch', nameTa: 'மதிய உணவு', price: 110.5, itemIds: [dosa.id, coffee.id, coffee.id], enabled: true };

@@ -11,8 +11,8 @@ import '../styles/catering.css';
 import { lookOf } from '../templates/looks';
 import type { Language, PublicBusiness, PublicMenu } from '../types';
 import {
-  cateringOffers, choose, dateProblem, decodePlan, DISHES_MAX, EMPTY_PLAN, encodePlan, indianDay, lastDay, longDate, MEALS, MEMBERS_MAX, membersProblem,
-  OCCASIONS, parseMembers, planChanges, quote, readPlan, updated, type Meal, type Occasion, type Offer, type Plan, type PlanChange,
+  cateringOffers, cateringPacks, choose, choosePack, dateProblem, decodePlan, DISHES_MAX, EMPTY_PLAN, encodePlan, indianDay, lastDay, longDate, MEALS, MEMBERS_MAX, membersProblem,
+  OCCASIONS, packChange, parseMembers, planChanges, quote, readPlan, updatedPlan, type Meal, type Occasion, type Offer, type ChosenPack, type Pack, type PackChange, type Plan, type PlanChange,
 } from '../utils/catering';
 import { isFramed } from '../utils/framed';
 import { cateringPath, menuPath } from '../utils/links';
@@ -25,6 +25,7 @@ import { cateringStrings, type CateringStrings } from './cateringStrings';
 import { ChevronIcon, PhoneIcon, WhatsAppIcon } from './Icons';
 import { ContactLinks } from './MenuHeader';
 import { MenuImage } from './MenuImage';
+import { Packages } from './Packages';
 import { buildSections } from './menuModel';
 import { LanguageSwitch } from './MenuToolbar';
 import { readSession, sessionKey, writeSession } from './session';
@@ -53,12 +54,13 @@ export default function CateringView({ menu, tableCode, opened, fetchMenu, onMen
   const t = cateringStrings[language];
   const s = STRINGS[language];
   const offers = cateringOffers(menu);
+  const packs = cateringPacks(menu, offers);
   const now = useNow().getTime();
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
   const only = business.catering === 'only';
 
-  const [plan, setPlan] = useState<Plan>(() => decodePlan(hash, offers) ?? readPlan(readSession(sessionKey(business.id, 'catering'))));
+  const [plan, setPlan] = useState<Plan>(() => decodePlan(hash, offers, packs) ?? readPlan(readSession(sessionKey(business.id, 'catering'))));
   const change = (patch: Partial<Plan>) => setPlan((old) => ({ ...old, ...patch }));
   useEffect(() => writeSession(sessionKey(business.id, 'catering'), JSON.stringify(plan)), [business.id, plan]);
   const [tried, setTried] = useState(false);
@@ -69,12 +71,16 @@ export default function CateringView({ menu, tableCode, opened, fetchMenu, onMen
   const planReady = !problems.members && !problems.date;
   const members = parseMembers(plan.members) ?? 0;
   const changes = planChanges(plan.dishes, offers);
-  const onLeaf = plan.dishes.flatMap((dish) => offers.find((offer) => offer.id === dish.id) ?? []);
+  const changedPack = packChange(plan.pack, packs);
+  const pack = packs.find((candidate) => candidate.id === plan.pack?.id);
+  const inPack = pack?.dishes ?? [];
+  const chosenNothing = !plan.pack && !plan.dishes.length;
+  const onLeaf = [...inPack, ...plan.dishes.filter((dish) => !pack?.itemIds.includes(dish.id))].flatMap((dish) => offers.find((offer) => offer.id === dish.id) ?? []);
 
   // The step is in the address, so that the phone's Back button goes one step back.
   const params = new URLSearchParams(search);
   const asked = STEPS.find((step) => step === params.get('step')) ?? 'plan';
-  const step: Step = !planReady ? 'plan' : asked === 'quote' && !plan.dishes.length ? 'dishes' : asked;
+  const step: Step = !planReady ? 'plan' : asked === 'quote' && chosenNothing ? 'dishes' : asked;
   const addressOf = (next: Step) => {
     const query = new URLSearchParams(search);
     if (next === 'plan') query.delete('step');
@@ -101,12 +107,12 @@ export default function CateringView({ menu, tableCode, opened, fetchMenu, onMen
   }, [step]);
 
   // A shared leaf opens at its quotation. The link is then taken out of the address, so that a reload keeps what the family changes.
-  const latest = useRef({ offers, addressOf });
+  const latest = useRef({ offers, packs, addressOf });
   useEffect(() => {
-    latest.current = { offers, addressOf };
+    latest.current = { offers, packs, addressOf };
   });
   useEffect(() => {
-    const shared = hash ? decodePlan(hash, latest.current.offers) : null;
+    const shared = hash ? decodePlan(hash, latest.current.offers, latest.current.packs) : null;
     if (!shared) return;
     setPlan(shared);
     setTried(true);
@@ -115,10 +121,18 @@ export default function CateringView({ menu, tableCode, opened, fetchMenu, onMen
 
   const toggle = (offer: Offer) => setPlan((old) => {
     if (old.dishes.some((dish) => dish.id === offer.id)) return { ...old, dishes: old.dishes.filter((dish) => dish.id !== offer.id) };
-    return old.dishes.length < DISHES_MAX ? { ...old, dishes: [...old.dishes, choose(offer)] } : old;
+    return inPack.length + old.dishes.length < DISHES_MAX ? { ...old, dishes: [...old.dishes, choose(offer)] } : old;
   });
-  const notice = changes.length > 0 && <Changes changes={changes} language={language} t={t} onAccept={() => { change({ dishes: updated(plan.dishes, offers) }); heading.current?.focus(); }} />;
-  const quotation = quote(plan.dishes, members);
+  const pickPack = (next: Pack) => setPlan((old) => {
+    if (old.pack?.id === next.id) return { ...old, pack: null };
+    return { ...old, pack: choosePack(next), dishes: old.dishes.filter((dish) => !next.itemIds.includes(dish.id)).slice(0, DISHES_MAX - next.itemIds.length) };
+  });
+  const openPack = () => {
+    change({ pack: null, dishes: [...inPack.map(choose), ...plan.dishes] });
+    heading.current?.focus();
+  };
+  const notice = (changes.length > 0 || changedPack) && <Changes changes={changes} pack={plan.pack && changedPack && { chosen: plan.pack, change: changedPack, price: pack?.price ?? 0 }} language={language} t={t} onAccept={() => { change(updatedPlan(plan, offers, packs)); heading.current?.focus(); }} />;
+  const quotation = quote(plan.dishes, members, plan.pack, inPack);
 
   return (
     <div className="pm ct" data-theme={business.theme} data-style={lookOf(business.template)?.style} style={colours}>
@@ -133,13 +147,13 @@ export default function CateringView({ menu, tableCode, opened, fetchMenu, onMen
         </div>
         {step === 'plan' ? <Welcome business={business} offers={offers} language={language} t={t} /> : <h1 className="sr-only" lang="en">{business.name}</h1>}
       </header>
-      {!offers.length && !plan.dishes.length ? <main className="ct-main"><EmptyState title={t.emptyTitle}>{t.emptyBody}</EmptyState><CallLink business={business} language={language} /></main> : (
+      {!offers.length && chosenNothing ? <main className="ct-main"><EmptyState title={t.emptyTitle}>{t.emptyBody}</EmptyState><CallLink business={business} language={language} /></main> : (
         <>
           <nav className="ct-steps" aria-label={t.steps}>
             <ol>
               {STEPS.map((name, index) => (
                 <li key={name}>
-                  <button type="button" aria-current={name === step ? 'step' : undefined} disabled={name === 'quote' && !plan.dishes.length} onClick={() => go(name)}>
+                  <button type="button" aria-current={name === step ? 'step' : undefined} disabled={name === 'quote' && chosenNothing} onClick={() => go(name)}>
                     <b aria-hidden="true">{index + 1}</b>{t.stepNames[name]}
                   </button>
                 </li>
@@ -150,17 +164,18 @@ export default function CateringView({ menu, tableCode, opened, fetchMenu, onMen
             <main className="ct-main">
               <h2 ref={heading} tabIndex={-1}>{t.planTitle}</h2>
               <PlanForm form={form} plan={plan} problems={problems} tried={tried} business={business} now={now} language={language} t={t} onChange={change} onDone={() => go('dishes')} />
+              <Packages packs={packs} chosenId={plan.pack?.id} language={language} t={t} onPick={(next) => { pickPack(next); if (next.id !== plan.pack?.id) go('dishes'); }} />
             </main>
           )}
           {step === 'dishes' && (
             <DishesStep
-              heading={heading} menu={menu} offers={offers} onLeaf={onLeaf} plan={plan} members={members} perGuest={quotation.perGuest} total={quotation.total}
+              heading={heading} menu={menu} offers={offers} onLeaf={onLeaf} plan={plan} members={members} perGuest={quotation.perGuest} total={quotation.total} packs={packs} pack={pack} count={onLeaf.length} nothing={chosenNothing} onPickPack={pickPack} onOpenPack={openPack}
               language={language} t={t} notice={notice} onToggle={toggle} onDone={() => go('quote')}
             />
           )}
           {step === 'quote' && (
             <QuoteStep
-              heading={heading} business={business} plan={plan} members={members} quotation={quotation} onLeaf={onLeaf} language={language} t={t} notice={notice} sent={sent}
+              heading={heading} business={business} plan={plan} members={members} quotation={quotation} inPack={inPack} onLeaf={onLeaf} language={language} t={t} notice={notice} sent={sent}
               path={only ? menuPath(business.slug) : cateringPath(business.slug)} fetchMenu={fetchMenu} onMenu={onMenu} onChange={change} onStep={go}
               onSend={() => { setSent(true); if (counted) void track({ ...event, type: 'whatsapp_click' }); }}
               onStartAgain={() => { setPlan(EMPTY_PLAN); setSent(false); setTried(false); void navigate(addressOf('plan')); }}
@@ -271,20 +286,28 @@ interface DishesProps {
   members: number;
   perGuest: number;
   total: number;
+  packs: Pack[];
+  /** The chosen one. */
+  pack: Pack | undefined;
+  /** Dishes on the leaf, with those of the package. */
+  count: number;
+  nothing: boolean;
   language: Language;
   t: CateringStrings;
   notice: ReactNode;
   onToggle: (offer: Offer) => void;
+  onPickPack: (pack: Pack) => void;
+  onOpenPack: () => void;
   onDone: () => void;
 }
 
-function DishesStep({ heading, menu, offers, onLeaf, plan, members, perGuest, total, language, t, notice, onToggle, onDone }: DishesProps) {
+function DishesStep({ heading, menu, offers, onLeaf, plan, members, perGuest, total, packs, pack, count: served, nothing, language, t, notice, onToggle, onPickPack, onOpenPack, onDone }: DishesProps) {
   const s = STRINGS[language];
   const [asList, setAsList] = useState(false);
   const [vegOnly, setVegOnly] = useState(false);
   const [query, setQuery] = useState('');
   const sections = buildSections({ ...menu, items: offers, combos: [] }, query, vegOnly);
-  const full = plan.dishes.length >= DISHES_MAX;
+  const full = served >= DISHES_MAX;
   const jump = (id: string) => {
     const title = document.getElementById(`ct-${id}`);
     title?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
@@ -299,10 +322,13 @@ function DishesStep({ heading, menu, offers, onLeaf, plan, members, perGuest, to
   };
   return (
     <>
-      {!asList && <BananaLeaf dishes={onLeaf} language={language} t={t} onRemove={remove} />}
+      {!asList && <BananaLeaf dishes={onLeaf} language={language} t={t} onRemove={remove} fixed={pack?.itemIds} />}
       <main className="ct-main ct-choosing">
         <h2 ref={heading} tabIndex={-1}>{t.dishesTitle}</h2>
         {notice}
+        <Packages packs={packs} chosenId={pack?.id} language={language} t={t} onPick={onPickPack}>
+          {pack && <div className="ct-pack-next"><p>{t.addMore}</p><Button onClick={onOpenPack}>{t.openPackage}</Button><p className="ct-small">{t.openPackageInfo}</p></div>}
+        </Packages>
         <div className="ct-tools">
           <div className="pm-view-switch" role="group" aria-label={t.view}>
             <button type="button" aria-pressed={!asList} onClick={() => setAsList(false)}>{t.leaf}</button>
@@ -327,14 +353,15 @@ function DishesStep({ heading, menu, offers, onLeaf, plan, members, perGuest, to
               {items.map((item) => {
                 const offer = offers.find((candidate) => candidate.id === item.id);
                 if (!offer) return null;
-                const on = plan.dishes.some((dish) => dish.id === item.id);
+                const packed = pack?.itemIds.includes(item.id) ?? false;
+                const on = packed || plan.dishes.some((dish) => dish.id === item.id);
                 return (
                   <li key={item.id}>
-                    <button type="button" aria-pressed={on} disabled={full && !on} onClick={() => onToggle(offer)}>
+                    <button type="button" className={packed ? 'ct-packed' : undefined} aria-pressed={on} disabled={packed || (full && !on)} onClick={() => onToggle(offer)}>
                       {!asList && <MenuImage path={item.imagePath} width={240} height={180} className="ct-tile-photo" fallback={<span className="ct-tile-photo" aria-hidden="true" />} />}
                       <span className="ct-tick" aria-hidden="true" />
                       <span className="ct-name"><FoodMark type={item.foodType} language={language} /><span lang={localizedLang(language, item.nameTa)}>{localized(language, item.nameEn, item.nameTa)}</span></span>
-                      <strong>{formatInr(offer.perGuest)}<span className="sr-only"> {t.perPerson}</span></strong>
+                      {packed ? <strong className="ct-in-pack">{t.inPackage}</strong> : <strong>{formatInr(offer.perGuest)}<span className="sr-only"> {t.perPerson}</span></strong>}
                     </button>
                   </li>
                 );
@@ -346,10 +373,10 @@ function DishesStep({ heading, menu, offers, onLeaf, plan, members, perGuest, to
       <div className="ct-bar"><div className="ct-bar-inside">
         <div aria-live="polite">
           <strong>{formatInr(total)}</strong>
-          <span>{t.forMembers(count(members))} · {t.chosen(plan.dishes.length)}</span>
+          <span>{t.forMembers(count(members))} · {t.chosen(served)}</span>
           <span>{formatInr(perGuest)} {t.perPerson}</span>
         </div>
-        <Button variant="primary" disabled={!plan.dishes.length} onClick={onDone}>{t.toQuote}<ChevronIcon /></Button>
+        <Button variant="primary" disabled={nothing} onClick={onDone}>{t.toQuote}<ChevronIcon /></Button>
       </div></div>
     </>
   );
@@ -361,6 +388,7 @@ interface QuoteProps {
   plan: Plan;
   members: number;
   quotation: ReturnType<typeof quote>;
+  inPack: Offer[];
   onLeaf: Offer[];
   language: Language;
   t: CateringStrings;
@@ -375,7 +403,7 @@ interface QuoteProps {
   onStartAgain: () => void;
 }
 
-function QuoteStep({ heading, business, plan, members, quotation, onLeaf, language, t, notice, sent, path, fetchMenu, onMenu, onChange, ...on }: QuoteProps) {
+function QuoteStep({ heading, business, plan, members, quotation, inPack, onLeaf, language, t, notice, sent, path, fetchMenu, onMenu, onChange, ...on }: QuoteProps) {
   const s = STRINGS[language];
   const { status, check } = useFreshOrder(fetchMenu, onMenu);
   const [shared, setShared] = useState<'copied' | 'failed' | null>(null);
@@ -426,10 +454,20 @@ function QuoteStep({ heading, business, plan, members, quotation, onLeaf, langua
         <table className="ct-quote">
           <thead><tr><th scope="col">{t.dish}</th><th scope="col">{t.amount}</th></tr></thead>
           <tbody>
+            {plan.pack?.nameEn && (
+              <tr>
+                <th scope="row">
+                  <span lang={localizedLang(language, plan.pack.nameTa)}>{localized(language, plan.pack.nameEn, plan.pack.nameTa)}</span>
+                  <span>{formatInr(plan.pack.perGuest)} × {count(members)}</span>
+                  {inPack.length > 0 && <span>{t.packageWith(inPack.map((dish) => localized(language, dish.nameEn, dish.nameTa)).join(', '))}</span>}
+                </th>
+                <td>{formatInr(quotation.lines[0]?.amount ?? 0)}</td>
+              </tr>
+            )}
             {plan.dishes.filter((dish) => dish.nameEn).map((dish) => (
               <tr key={dish.id}>
                 <th scope="row"><span lang={localizedLang(language, dish.nameTa)}>{localized(language, dish.nameEn, dish.nameTa)}</span><span>{formatInr(dish.perGuest)} × {count(members)}</span></th>
-                <td>{formatInr(quotation.lines[plan.dishes.indexOf(dish)]?.amount ?? 0)}</td>
+                <td>{formatInr(quotation.lines[plan.dishes.indexOf(dish) + (plan.pack ? 1 : 0)]?.amount ?? 0)}</td>
               </tr>
             ))}
           </tbody>
@@ -473,11 +511,13 @@ function CallLink({ business, language }: { business: PublicBusiness; language: 
   return <a className="btn btn-primary" href={telHref(business.phone)}><PhoneIcon />{STRINGS[language].call(business.phone)}</a>;
 }
 
-function Changes({ changes, language, t, onAccept }: { changes: PlanChange[]; language: Language; t: CateringStrings; onAccept: () => void }) {
+interface PackNotice { chosen: ChosenPack; change: PackChange; price: number }
+function Changes({ changes, pack, language, t, onAccept }: { changes: PlanChange[]; pack: PackNotice | null; language: Language; t: CateringStrings; onAccept: () => void }) {
   return (
     <div className="pm-changes" role="alert">
       <h3>{t.changesTitle}</h3>
       <ul>
+        {pack && <li>{packText(pack, language, t)}</li>}
         {changes.map((change) => {
           const { dish } = change;
           const name = localized(language, dish.nameEn, dish.nameTa);
@@ -487,4 +527,10 @@ function Changes({ changes, language, t, onAccept }: { changes: PlanChange[]; la
       <Button onClick={onAccept}>{t.accept}</Button>
     </div>
   );
+}
+
+function packText({ chosen, change, price }: PackNotice, language: Language, t: CateringStrings): string {
+  const name = localized(language, chosen.nameEn, chosen.nameTa);
+  if (change === 'gone') return name ? t.gone(name) : t.packageGoneUnnamed;
+  return change === 'dishes' ? t.packageDishes(name, formatInr(price)) : t.priceNow(name, formatInr(chosen.perGuest), formatInr(price));
 }

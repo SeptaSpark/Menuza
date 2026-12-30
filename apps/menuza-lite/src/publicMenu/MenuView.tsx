@@ -5,7 +5,7 @@ import { DemoBanner } from '../components/DemoBanner';
 import { EmptyState } from '../components/States';
 import { usePageTitle } from '../hooks/usePageTitle';
 import type { PublicCategory, PublicMenu } from '../types';
-import { cateringOffers } from '../utils/catering';
+import { cateringOffers, restaurantMenu } from '../utils/catering';
 import { isFramed } from '../utils/framed';
 import { cateringPath } from '../utils/links';
 import { localized, localizedLang } from '../utils/localized';
@@ -41,7 +41,8 @@ interface Props {
   onMenu: (menu: PublicMenu | null) => void;
 }
 
-export function MenuView({ menu, tableCode, opened, fetchMenu, onMenu }: Props) {
+export function MenuView({ menu: all, tableCode, opened, fetchMenu, onMenu }: Props) {
+  const menu = useMemo(() => restaurantMenu(all), [all]);
   const { business } = menu;
   const { language, switchLanguage, counted, event, track, colours } = useCustomer(business, tableCode, opened);
   const cart = useCart(business.id);
@@ -83,7 +84,7 @@ export function MenuView({ menu, tableCode, opened, fetchMenu, onMenu }: Props) 
 
   const onLatestMenu = (latest: PublicMenu | null) => {
     if (latest) {
-      const found = findChanges(menu, latest, cart.quantities);
+      const found = findChanges(menu, restaurantMenu(latest), cart.quantities);
       if (found.length) {
         remove(idsToDrop(found));
         setChanges((pending) => mergeChanges(pending, found));
@@ -123,7 +124,7 @@ export function MenuView({ menu, tableCode, opened, fetchMenu, onMenu }: Props) 
     writeSession(sessionKey(business.id, 'view'), next);
     content.current?.scrollIntoView();
   };
-  const catering = cateringOffers(menu).length > 0 ? cateringPath(business.slug, tableCode) : null;
+  const catering = cateringOffers(all).length > 0 ? cateringPath(business.slug, tableCode) : null;
   const renderDishes = ({ items, combos }: MenuSection) => (
     <ul className="pm-dishes">
       {combos.map((combo) => <ComboRow key={combo.id} combo={combo} language={language} quantity={cart.quantities[combo.id] ?? 0} onChange={change} />)}

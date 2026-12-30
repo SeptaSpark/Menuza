@@ -7,7 +7,8 @@
 - **Administrators can see and pause restaurants, not edit or delete them.** Use the Supabase dashboard for that. An administrator who also owns a restaurant opens `/admin` by typing the address.
 - **One combo price, no choices.** A combo cannot offer "any juice". It is hidden while one of its dishes is deleted or in a hidden category.
 - **A catering quotation is dishes times members.** Every member gets every dish once. There is no hall, transport or staff charge, no discount for large numbers and no tax; the caterer adds these when confirming.
-- **Catering uses the visible dishes of the menu.** A dish only for functions has to be on the normal menu too. A dish in a hidden category is not offered.
+- **Both menus share the categories and their order.** A category appears on a menu only when it has dishes there. A dish in a hidden category is on neither menu.
+- **A scanned menu card is added to the restaurant menu.** Dishes only for functions are typed in.
 - **A backup file cannot be uploaded again in the app.** Owners can download everything; putting it back is done by hand.
 - **Owners cannot delete their account in the app.** Deleting the user in Supabase removes the restaurant, menu and events. Its pictures must be deleted from the bucket separately.
 - **Old menu addresses keep working, up to ten for each restaurant.** Codes printed with one open the same menu. Changing the domain itself still breaks printed codes.
@@ -29,6 +30,6 @@
 5. Menus by time of day, such as breakfast until 11.
 6. Copying a menu from a spreadsheet.
 7. Several branches per owner.
-8. Catering: ready-made sets, several meals in one enquiry, and prices that fall with the number of members.
+8. Catering: several meals in one enquiry, and prices that fall with the number of members.
 
 Payments, POS, kitchen screens and the WhatsApp Business API stay out until restaurants ask for them.

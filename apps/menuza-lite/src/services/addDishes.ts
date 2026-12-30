@@ -2,7 +2,7 @@ import type { Category, FoodType, MenuItemInput } from '../types';
 import type { MenuzaApi } from './api';
 
 const NO_DETAILS = {
-  descriptionEn: '', descriptionTa: '', guestPrice: null, available: true, imagePath: null, ingredients: '', allergens: '',
+  descriptionEn: '', descriptionTa: '', guestPrice: null, onMenu: true, available: true, imagePath: null, ingredients: '', allergens: '',
   servingG: null, calories: null, proteinG: null, carbsG: null, fatG: null, fibreG: null, sodiumMg: null,
 } satisfies Partial<MenuItemInput>;
 
@@ -15,7 +15,7 @@ export async function fetchNames(api: MenuzaApi, businessId: string): Promise<{ 
   const [categories, items] = await Promise.all([api.menu.listCategories(businessId), api.menu.listItems(businessId)]);
   // Of two with the same name, the one that customers see.
   const byName = [...categories].sort((a, b) => Number(a.enabled) - Number(b.enabled)).map((row) => [nameKey(row.nameEn), row] as const);
-  return { categories: new Map(byName), dishes: new Set(items.map((row) => nameKey(row.nameEn))) };
+  return { categories: new Map(byName), dishes: new Set(items.filter((row) => row.onMenu).map((row) => nameKey(row.nameEn))) };
 }
 
 /**

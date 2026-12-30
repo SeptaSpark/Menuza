@@ -33,8 +33,8 @@
   --corner: 14px;
   --radius: 22px;
   --rule: 1px solid var(--line);
-  --shadow: 0 1px 2px rgb(50 25 15 / 5%), 0 12px 32px rgb(50 25 15 / 8%);
-  --gold-foil: linear-gradient(175deg, #ecd39a, #cda65b);
+  --shadow: 0 0 0 1px rgb(80 45 25 / 7%);
+  --gold-foil: #dfbd76;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; overflow-wrap: break-word; }
@@ -68,8 +68,8 @@ h1:focus, .dialog-head h2:focus { outline: none; box-shadow: none; }
 .btn:focus-visible, .btn:focus-within { border-radius: var(--corner); }
 label.btn:focus-within { box-shadow: var(--focus); }
 .btn:disabled, .btn[aria-busy='true'] { cursor: not-allowed; opacity: 0.6; }
-.btn-primary { background: var(--brand-strong); color: #fff; box-shadow: 0 8px 20px color-mix(in srgb, var(--brand-strong) 26%, transparent); }
-.btn-primary:hover:not(:disabled) { background: var(--deep); box-shadow: 0 10px 26px color-mix(in srgb, var(--brand-strong) 34%, transparent); }
+.btn-primary { background: var(--brand-strong); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--deep); }
 .btn-secondary { background: var(--surface); color: var(--ink); border-color: #d5c8b2; }
 .btn-secondary:hover:not(:disabled) { border-color: var(--gold); background: var(--brand-wash); }
 .btn-quiet { background: transparent; color: var(--brand-strong); padding-inline: 10px; }
@@ -141,7 +141,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .empty-state { display: grid; justify-items: center; gap: 12px; padding: 40px 16px; text-align: center; }
 .empty-state p { color: var(--ink-soft); max-width: 46ch; }
 /* A small gold ornament: line, dot, line. */
-.empty-state::before { content: ''; width: 96px; height: 9px; background: linear-gradient(var(--gold), var(--gold)) 0 50% / 38px 1px no-repeat, linear-gradient(var(--gold), var(--gold)) 100% 50% / 38px 1px no-repeat, radial-gradient(closest-side, var(--gold) 92%, transparent) 50% 50% / 7px 7px no-repeat; }
 .skeleton { height: 64px; background: #ebe2cf; animation: pulse 1.4s ease-in-out infinite alternate; border-radius: 22px; }
 @keyframes pulse { to { opacity: 0.5; } }
 .badge { display: inline-block; font-size: 0.875rem; font-weight: 600; background: #edf2e0; color: #23552f; border: 0; border-radius: 99px; padding: 3px 12px; }

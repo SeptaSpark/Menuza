@@ -1,5 +1,5 @@
 import type {
-  AdminOverview, AnalyticsDays, AnalyticsEvent, AnalyticsSummary, Business, BusinessInput, Category, CategoryInput, Combo, ComboInput,
+  AdminOverview, AnalyticsDays, AnalyticsEvent, AnalyticsSummary, Business, BusinessInput, CateringPackage, Category, CategoryInput, Combo, ComboInput, PackageInput,
   MenuItem, MenuItemInput, Problem, PublicMenu, RestaurantTable, SecondStepSetup, SessionUser,
 } from '../types';
 import { reportProblem } from './problems';
@@ -72,6 +72,11 @@ export interface MenuzaApi {
     createCombo(businessId: string, input: ComboInput, id?: string): Promise<Combo>;
     updateCombo(id: string, patch: Partial<ComboInput>): Promise<Combo>;
     deleteCombo(id: string): Promise<void>;
+    listPackages(businessId: string): Promise<CateringPackage[]>;
+    /** Give the same `id` when trying again, as for a dish. */
+    createPackage(businessId: string, input: PackageInput, id?: string): Promise<CateringPackage>;
+    updatePackage(id: string, patch: Partial<PackageInput>): Promise<CateringPackage>;
+    deletePackage(id: string): Promise<void>;
   };
 
   tables: {

@@ -8,7 +8,7 @@ type Version = '2.0' | '2.5' | '3.0' | '4.0';
 /** Only licences that allow use in a paid product and allow cropping. */
 export type Licence = 'CC0' | 'Public domain' | `CC BY ${Version}` | `CC BY-SA ${Version}`;
 
-export interface LibraryPhoto {
+interface LibraryPicture {
   id: string;
   nameEn: string;
   nameTa: string;
@@ -17,13 +17,20 @@ export interface LibraryPhoto {
   otherNames: readonly string[];
   /** A file in ./photos */
   file: string;
+}
+/** A photograph of the real dish, with its credits. */
+export interface CreditedPhoto extends LibraryPicture {
+  illustration?: false;
   author: string;
   licence: Licence;
   licenceUrl: string;
   sourceUrl: string;
 }
+/** A made picture of how the dish usually looks. Nobody photographed it, so it has no credits, and the picker says so. */
+export interface Illustration extends LibraryPicture { illustration: true }
+export type LibraryPhoto = CreditedPhoto | Illustration;
 
-/** Real photographs only. While this is empty, the dish form offers uploading alone. */
+/** Nothing that looks drawn. While this is empty, the dish form offers uploading alone. */
 export const PHOTOS: readonly LibraryPhoto[] = [
   { id: 'idli', nameEn: 'Idli', nameTa: 'இட்லி', kind: 'tiffin', otherNames: ['idly', 'இட்டிலி'], file: 'idli.webp', author: 'PrasanthR', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Breakfast_idli_sambar.jpg' },
   { id: 'podi-idli', nameEn: 'Podi Idli', nameTa: 'பொடி இட்லி', kind: 'tiffin', otherNames: ['gunpowder idli', 'mini idli'], file: 'podi-idli.webp', author: 'Andy Li', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', sourceUrl: 'https://commons.wikimedia.org/wiki/File:FRIED_PODI_IDLY_-_Mini_Madras_2026-03-13.jpg' },
@@ -60,6 +67,16 @@ export const PHOTOS: readonly LibraryPhoto[] = [
   { id: 'kesari', nameEn: 'Kesari', nameTa: 'கேசரி', kind: 'sweets', otherNames: ['rava kesari', 'sheera', 'kesari bath'], file: 'kesari.webp', author: 'Saral Shots', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kesari_sweet.jpg' },
   { id: 'badam-kheer', nameEn: 'Badam Kheer', nameTa: 'பாதாம் கீர்', kind: 'drinks', otherNames: ['badam milk', 'almond milk', 'பாதாம் பால்'], file: 'badam-kheer.webp', author: 'Swathi sri srinivasa raghavan', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Badham_kheer.jpg' },
   { id: 'jalebi', nameEn: 'Jalebi', nameTa: 'ஜிலேபி', kind: 'sweets', otherNames: ['jangiri', 'jilebi'], file: 'jalebi.webp', author: 'Haroldandkumar at English Wikipedia', licence: 'Public domain', licenceUrl: 'https://commons.wikimedia.org/wiki/File:Jalebi_2.jpg#Licensing', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Jalebi_2.jpg' },
+  { id: 'kambu-dosa', nameEn: 'Kambu Dosa', nameTa: 'கம்பு தோசை', kind: 'tiffin', otherNames: ['millet dosa', 'bajra dosa'], file: 'kambu-dosa.webp', author: 'Jayaprakash smm', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kambu_Dosa.jpg' },
+  { id: 'modak', nameEn: 'Modak', nameTa: 'மோதகம்', kind: 'sweets', otherNames: ['kozhukattai', 'modakam', 'கொழுக்கட்டை'], file: 'modak.webp', author: 'Dhondudagde', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', sourceUrl: 'https://commons.wikimedia.org/wiki/File:%E0%A4%89%E0%A4%95%E0%A4%A1%E0%A5%80%E0%A4%9A%E0%A5%87_%E0%A4%AE%E0%A5%8B%E0%A4%A6%E0%A4%95%E0%A5%A8.jpg' },
+  { id: 'raita', nameEn: 'Raita', nameTa: 'ரைத்தா', kind: 'gravies', otherNames: ['thayir pachadi', 'தயிர் பச்சடி'], file: 'raita.webp', author: 'Olexdj', licence: 'Public domain', licenceUrl: 'https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%97%D1%82%D0%B0.jpg#Licensing', sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%97%D1%82%D0%B0.jpg' },
+  { id: 'french-fries', nameEn: 'French Fries', nameTa: 'பிரெஞ்ச் ஃப்ரைஸ்', kind: 'snacks', otherNames: ['finger chips', 'potato fries'], file: 'french-fries.webp', author: 'Santhosh annakili', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Food_photography_fries.jpg' },
+  { id: 'ven-pongal', nameEn: 'Ven Pongal', nameTa: 'வெண் பொங்கல்', kind: 'tiffin', otherNames: ['khara pongal', 'pongal', 'பொங்கல்'], file: 'ven-pongal.webp', illustration: true },
+  { id: 'medu-vada', nameEn: 'Medu Vada', nameTa: 'மெது வடை', kind: 'tiffin', otherNames: ['ulundu vadai', 'vadai', 'உளுந்து வடை'], file: 'medu-vada.webp', illustration: true },
+  { id: 'nethili-fry', nameEn: 'Nethili Fry', nameTa: 'நெத்திலி வறுவல்', kind: 'starters', otherNames: ['anchovy fry', 'nethili varuval'], file: 'nethili-fry.webp', illustration: true },
+  { id: 'jigarthanda', nameEn: 'Jigarthanda', nameTa: 'ஜிகர்தண்டா', kind: 'drinks', otherNames: ['jil jil jigarthanda'], file: 'jigarthanda.webp', illustration: true },
+  { id: 'paneer-tikka', nameEn: 'Paneer Tikka', nameTa: 'பன்னீர் டிக்கா', kind: 'starters', otherNames: ['grilled paneer'], file: 'paneer-tikka.webp', illustration: true },
+  { id: 'egg-biryani', nameEn: 'Egg Biryani', nameTa: 'முட்டை பிரியாணி', kind: 'rice', otherNames: ['muttai biryani'], file: 'egg-biryani.webp', illustration: true },
 ];
 
 const FILES = import.meta.glob<string>('./photos/*.webp', { eager: true, query: '?url&no-inline', import: 'default' });

@@ -171,11 +171,8 @@ function Cover({ business, catering, tableCode, language, onOpen }: { business: 
       <MenuImage path={business.coverPath} width={1000} height={1200} className="pm-book-art" eager fallback={<MenuArt template={business.template} />} />
       <div className="pm-book-frame">
         <div className="pm-book-text">
-          <p className="pm-book-kind">{t.digitalMenu}</p>
           <div>
-            <div className="pm-crest">
-              <MenuImage path={business.logoPath} width={76} height={76} className="pm-logo" eager fallback={<span aria-hidden="true">{[...business.name][0]}</span>} />
-            </div>
+            {business.logoPath && <div className="pm-crest"><MenuImage path={business.logoPath} width={76} height={76} className="pm-logo" eager fallback={<span aria-hidden="true">{[...business.name][0]}</span>} /></div>}
             <p className="pm-book-name" lang="en">{business.name}</p>
             {description && <p className="pm-book-about" lang={localizedLang(language, business.descriptionTa)}>{description}</p>}
           </div>

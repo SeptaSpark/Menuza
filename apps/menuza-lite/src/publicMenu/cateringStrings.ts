@@ -51,6 +51,17 @@ const en = {
   toQuote: 'Quotation',
   full: (most: number) => `You can choose at most ${most} dishes here.`,
 
+  // Packages
+  packages: 'Packages',
+  packagesInfo: 'Ready-made menus at one price per person. You can add more dishes.',
+  choosePackage: 'Choose this package',
+  packageChosen: 'Chosen',
+  inPackage: 'In your package',
+  addMore: 'Add more dishes below. They are charged separately.',
+  openPackage: 'Choose each dish myself',
+  openPackageInfo: 'Your leaf keeps these dishes, and each one is then charged at its own price.',
+  packageWith: (names: string) => `With ${names}`,
+
   // Quotation
   quoteTitle: 'Your approximate quotation',
   change: 'Change',
@@ -77,6 +88,8 @@ const en = {
   priceNow: (name: string, from: string, to: string) => `${name} is now ${to} per person. It was ${from}.`,
   gone: (name: string) => `${name} is no longer offered.`,
   goneUnnamed: 'A dish in this link is no longer offered.',
+  packageDishes: (name: string, price: string) => `The dishes in ${name} have changed. It is now ${price} per person.`,
+  packageGoneUnnamed: 'The package in this link is no longer offered.',
   accept: 'OK, update my leaf',
 };
 export type CateringStrings = typeof en;
@@ -129,6 +142,16 @@ const ta: CateringStrings = {
   toQuote: 'விலை பார்',
   full: (most) => `இங்கே அதிகபட்சம் ${most} உணவுகளைத் தேர்ந்தெடுக்கலாம்.`,
 
+  packages: 'பேக்கேஜ்கள்',
+  packagesInfo: 'ஒருவருக்கு ஒரே விலையில் தயார் மெனு. கூடுதல் உணவுகளையும் சேர்க்கலாம்.',
+  choosePackage: 'இதைத் தேர்ந்தெடு',
+  packageChosen: 'தேர்ந்தெடுத்தது',
+  inPackage: 'பேக்கேஜில் உள்ளது',
+  addMore: 'கீழே கூடுதல் உணவுகளைச் சேர்க்கலாம். அவற்றுக்குத் தனி விலை.',
+  openPackage: 'நானே ஒவ்வொன்றாகத் தேர்ந்தெடுக்கிறேன்',
+  openPackageInfo: 'இந்த உணவுகள் இலையில் இருக்கும். ஒவ்வொன்றுக்கும் தனி விலை கணக்கிடப்படும்.',
+  packageWith: (names) => `இதில்: ${names}`,
+
   quoteTitle: 'உங்கள் உத்தேச விலைப்பட்டியல்',
   change: 'மாற்று',
   dish: 'உணவு',
@@ -153,6 +176,8 @@ const ta: CateringStrings = {
   priceNow: (name, from, to) => `${name}: ஒருவருக்கு இப்போது ${to}. முன்பு ${from}.`,
   gone: (name) => `${name} இப்போது இல்லை.`,
   goneUnnamed: 'இந்த இணைப்பில் இருந்த ஒரு உணவு இப்போது இல்லை.',
+  packageDishes: (name, price) => `${name} பேக்கேஜில் உணவுகள் மாறியுள்ளன. இப்போது ஒருவருக்கு ${price}.`,
+  packageGoneUnnamed: 'இந்த இணைப்பில் இருந்த பேக்கேஜ் இப்போது இல்லை.',
   accept: 'சரி, இலையை மாற்று',
 };
 

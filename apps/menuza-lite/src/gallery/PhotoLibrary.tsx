@@ -107,12 +107,14 @@ function PhotoGrid({ title, photos, loading, onChoose }: GridProps) {
 }
 
 function Credits({ photos }: { photos: readonly LibraryPhoto[] }) {
+  const made = photos.filter((photo) => photo.illustration);
   return (
     <details className="extra-details gallery-credits">
       <summary>Photo credits</summary>
       <p className="field-hint">Thank you to the photographers. We cropped the photos and made them smaller.</p>
+      {made.length > 0 && <p className="field-hint">These show how the dish usually looks. They are not photos of real food: {made.map(({ nameEn }) => nameEn).join(', ')}.</p>}
       <ul>
-        {photos.map((photo) => (
+        {photos.map((photo) => !photo.illustration && (
           <li key={photo.id}>
             {photo.nameEn}: {photo.author}. <a href={photo.licenceUrl} target="_blank" rel="noopener noreferrer">{photo.licence}<span className="sr-only"> licence of the {photo.nameEn} photo</span></a>, <a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">source<span className="sr-only"> of the {photo.nameEn} photo</span></a>
           </li>

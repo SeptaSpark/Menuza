@@ -9,7 +9,7 @@
   --surface: #fbf6e9;
   --line: #e4d7b4;
   --line-strong: #92805f;
-  --gold-foil: linear-gradient(175deg, #ecd39a, #cda65b);
+  --gold-foil: #dfbd76;
   --brand: var(--theme);
   --brand-strong: var(--theme);
   --brand-wash: var(--theme-wash);
@@ -23,7 +23,7 @@
 .pm[data-theme='leaf'] { --theme: #2f6b2f; --theme-deep: #1c4720; --theme-wash: #e8f1e2; }
 .pm[data-theme='chilli'] { --theme: #a32a1c; --theme-deep: #6f170e; --theme-wash: #fbe9e4; }
 /* Worked out here, where a restaurant's own colour is already set. */
-.pm { --night: color-mix(in srgb, var(--theme-deep) 38%, #0d0806); --deep-gradient: radial-gradient(110% 90% at 70% 0, color-mix(in srgb, var(--theme) 82%, var(--theme-deep)), color-mix(in srgb, var(--theme-deep) 78%, #0d0806)); --ground: #faf6ee; --surface: #fffefb; --paper-card: #fffefb; --line: #ebe1cd; }
+.pm { --night: color-mix(in srgb, var(--theme-deep) 38%, #0d0806); --deep-gradient: color-mix(in srgb, var(--theme-deep) 88%, #0d0806); --ground: #faf6ee; --surface: #fffefb; --paper-card: #fffefb; --line: #ebe1cd; }
 .pm button { touch-action: manipulation; }
 .pm .btn-primary:hover:not(:disabled) { background: var(--theme-deep); }
 .pm-with-bar { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -291,13 +291,10 @@
 .pm-book-text { scrollbar-color: rgb(255 255 255 / 50%) transparent; flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y pinch-zoom; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding-top: 8px; }
 .pm-book-text > div { display: grid; gap: 8px; justify-items: center; width: 100%; max-width: 420px; }
 .pm-book-text p { text-wrap: balance; }
-.pm-book-kind { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #dcc48d; }
-.pm-book-kind:lang(ta) { letter-spacing: 0; }
 .pm-crest { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 14px; border: 1px solid var(--gold); border-radius: 50%; overflow: hidden; background: var(--night); font-size: 2.125rem; font-weight: 400; line-height: 1; animation: pm-crest 4.5s ease-in-out 2; color: var(--gold-light); font-family: var(--serif); box-shadow: 0 0 0 5px rgb(0 0 0 / 16%), 0 0 0 6px rgb(217 184 113 / 55%); }
 .pm-leaf:not(.pm-leaf-open) .pm-crest { animation-play-state: paused; }
 .pm-book-name { font-size: clamp(1.875rem, 9vw, 2.625rem); font-weight: 400; line-height: 1.12; letter-spacing: 0; overflow-wrap: anywhere; font-family: var(--serif); color: var(--gold-light); }
 .pm-book-name:lang(ta) { font-size: clamp(1.625rem, 7.6vw, 2.125rem); font-weight: 600; }
-.pm-book-name::after { content: ''; display: block; width: 96px; height: 9px; margin: 12px auto 2px; background: linear-gradient(var(--gold), var(--gold)) 0 50% / 38px 1px no-repeat, linear-gradient(var(--gold), var(--gold)) 100% 50% / 38px 1px no-repeat, radial-gradient(closest-side, var(--gold) 92%, transparent) 50% 50% / 7px 7px no-repeat; }
 .pm-book-table { padding: 3px 14px; color: var(--gold-light); font-weight: 600; border: 0; border-radius: 99px; background: rgb(255 255 255 / 13%); }
 .pm-book-frame .pm-status { margin-right: 0; display: flex; justify-content: center; }
 .pm-book-doors { flex: none; display: flex; gap: 8px; width: 100%; max-width: 380px; }
@@ -326,7 +323,6 @@
   .pm-book-controls button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 12px rgb(36 20 10 / 18%); }
 }
 @media (max-height: 640px) {
-  .pm-book-kind { display: none; }
   .pm-crest { width: 56px; height: 56px; font-size: 1.625rem; }
 }
 /* On a phone the book fills the screen and the screen stays still: pages turn, nothing slides under the bar. */
@@ -370,14 +366,12 @@
 /* On a small phone the open status, the hours and the address come first. */
 @media (max-width: 699px) and (max-height: 760px) {
   .pm-crest { width: 52px; height: 52px; margin-bottom: 8px; font-size: 1.5rem; animation: none; }
-  .pm-book-kind { display: none; }
   .pm-book-frame { gap: 8px; padding: 14px 12px 12px; }
   .pm-book-text { gap: 8px; }
   .pm-book-text > div { gap: 5px; }
   .pm-book-cover { font-size: 0.9375rem; }
   .pm-book-name { font-size: 1.75rem; }
   .pm-book-name:lang(ta) { font-size: 1.5rem; }
-  .pm-book-name::after { margin: 7px auto 0; }
   .pm-book-long .pm-book-name { font-size: 1.25rem; line-height: 1.2; }
   .pm-book-long .pm-book-about, .pm-book-long .pm-crest { display: none; }
   .pm-book-long { font-size: 0.875rem; }
@@ -599,4 +593,31 @@
 @media (max-width: 345px) {
   .pm:not([data-style='cards'], [data-style='photo']) .pm-section .pm-dishes { padding-inline: 8px; border-radius: 18px; }
   .pm .pm-dish-side .pm-stepper { grid-template-columns: 36px 1fr 36px; width: 96px; }
+}
+
+/* The food leads: a cover photo stays clear, with the words on plain colour below it. */
+.pm-book-frame { border: 0; }
+.pm-book-doors > button, .pm-book-controls button { box-shadow: none; }
+.pm-book-photo { padding: 0; background: var(--theme-deep); }
+.pm-book-photo::before { display: none; }
+/* The words take the room they need and the photo fills the rest. */
+.pm-book-photo { display: flex; flex-direction: column; }
+.pm-book-photo .pm-book-art { position: static; flex: 1 1 0; min-height: 22%; height: 0; }
+.pm-book-photo .pm-book-frame { flex: 0 1 auto; height: auto; min-height: 0; padding: 18px 22px 20px; border-radius: 0; text-align: left; align-items: stretch; }
+.pm-book-photo .pm-book-text { padding-top: 0; align-items: stretch; }
+.pm-book-photo .pm-book-text > div { justify-items: start; max-width: none; gap: 6px; }
+.pm-book-photo .pm-book-text p { text-wrap: pretty; }
+.pm-book-photo .pm-book-frame .pm-status { justify-content: flex-start; }
+.pm-book-photo .pm-book-doors { max-width: none; }
+.pm-book-photo .pm-book-table { position: absolute; top: -44px; left: 22px; background: var(--gold-foil); color: #2b1405; }
+.pm-identity { padding-top: 20px; }
+.pm-header:has(.pm-badge) .pm-identity { padding-top: 0; }
+.pm-header-photo .pm-cover { height: 220px; }
+.pm-header-photo .pm-table { top: -46px; right: auto; left: var(--side); }
+@media (max-width: 379px), (max-height: 640px) {
+  .pm-book-photo .pm-book-frame { padding: 14px 16px; }
+}
+@media (min-width: 760px) {
+  .pm-header-photo .pm-cover { height: auto; min-height: 380px; }
+  .pm-header-photo .pm-table { position: static; justify-self: start; margin-bottom: 8px; }
 }

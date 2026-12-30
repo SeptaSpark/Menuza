@@ -4,7 +4,7 @@ import { cateringStrings } from '../../src/publicMenu/cateringStrings';
 import { createTestApi } from '../support/renderApp';
 import type { PublicMenu } from '../../src/types';
 import {
-  cateringOffers, choose, dateProblem, decodePlan, EMPTY_PLAN, encodePlan, indianDay, membersProblem, parseMembers, planChanges, quote, readPlan, updated, type Offer, type Plan,
+  cateringOffers, cateringPacks, choose, choosePack, dateProblem, decodePlan, EMPTY_PLAN, encodePlan, indianDay, membersProblem, packChange, parseMembers, planChanges, quote, readPlan, updated, updatedPlan, type Offer, type Plan,
 } from '../../src/utils/catering';
 import { cateringPath } from '../../src/utils/links';
 import { buildCateringMessage } from '../../src/utils/whatsapp';
@@ -52,7 +52,7 @@ it('adds up in paise', async () => {
 describe('a shared leaf', () => {
   it('comes back the same without the note, at the prices of the menu', async () => {
     const offers = cateringOffers(await menuOf('kaveri-catering'));
-    const plan: Plan = { members: '1,500', date: '2027-02-14', meal: 'lunch', occasion: 'wedding', dishes: offers.slice(0, 3).map((row) => ({ ...choose(row), perGuest: 1 })), note: 'Call Meena 98400 12345' };
+    const plan: Plan = { members: '1,500', date: '2027-02-14', meal: 'lunch', occasion: 'wedding', pack: null, dishes: offers.slice(0, 3).map((row) => ({ ...choose(row), perGuest: 1 })), note: 'Call Meena 98400 12345' };
     const link = encodePlan(plan);
     expect(link).not.toMatch(/Meena|98400/);
     expect(decodePlan(`#${link}`, offers)).toEqual({ ...plan, members: '1500', dishes: offers.slice(0, 3).map(choose), note: '' });
@@ -88,6 +88,50 @@ it('writes an enquiry that never says anything is booked', async () => {
     'Number of members: 1,500\nOccasion: Wedding\nDate: Not decided\nMeal: Not decided', '1. Vegetable Biryani: ₹90 x 1,500 = ₹1,35,000',
     'Price per person: ₹90\nApproximate total: ₹1,35,000', 'Note: near the hall', 'Please confirm the final price, the date and what is available.',
   ].join('\n\n'));
+});
+
+describe('a package', () => {
+  const setup = async () => {
+    const menu = await menuOf('kaveri-catering');
+    const offers = cateringOffers(menu);
+    const packs = cateringPacks(menu, offers);
+    const feast = packs.find((pack) => pack.nameEn === 'Biryani Feast');
+    if (!feast) throw new Error('No sample package');
+    return { menu, offers, packs, feast };
+  };
+  it('is offered only with all its dishes', async () => {
+    const { menu, packs } = await setup();
+    expect(packs).toHaveLength(3);
+    const without = { ...menu, items: menu.items.map((item) => (item.nameEn === 'Badam Kheer' ? { ...item, available: false } : item)) };
+    expect(cateringPacks(without).map((pack) => pack.nameEn)).toEqual(['Morning Muhurtham', 'Veg Feast']);
+  });
+  it('is one line in the quotation and says in the message what is in it', async () => {
+    const { feast } = await setup();
+    const quotation = quote([choose(await offer('Kesari'))], 100, choosePack(feast), feast.dishes);
+    expect([quotation.perGuest, quotation.total, quotation.lines.length]).toEqual([324, 32400, 2]);
+    const text = buildCateringMessage({ restaurantName: 'K', members: 100, occasion: null, date: null, meal: null, quotation, note: '' });
+    expect(text).toContain('1. Biryani Feast: ₹299 x 100 = ₹29,900\n   Package with: Chicken Biryani, Chicken 65, Chicken Curry, Badam Kheer\n2. Kesari: ₹25 x 100 = ₹2,500');
+  });
+  it('comes back from a link at the price of today, and from storage as it was seen', async () => {
+    const { offers, packs, feast } = await setup();
+    const plan: Plan = { ...EMPTY_PLAN, members: '100', pack: { ...choosePack(feast), perGuest: 1 } };
+    expect(decodePlan(encodePlan(plan), offers, packs)?.pack).toEqual(choosePack(feast));
+    expect(readPlan(JSON.stringify(plan))).toEqual(plan);
+    expect(readPlan('{"pack":{"id":"x","perGuest":1,"nameEn":"a","nameTa":""}}').pack).toBeNull();
+    expect(packChange(decodePlan(encodePlan(plan), offers, [])?.pack ?? null, [])).toBe('gone');
+  });
+  it('tells what changed, and never charges a dish twice after the update', async () => {
+    const { offers, packs, feast } = await setup();
+    const kesari = await offer('Kesari');
+    const plan: Plan = { ...EMPTY_PLAN, pack: choosePack(feast), dishes: [choose(kesari)] };
+    const later = (change: Partial<typeof feast>) => packs.map((pack) => (pack.id === feast.id ? { ...pack, ...change } : pack));
+    expect(packChange(plan.pack, packs)).toBeNull();
+    expect(packChange(plan.pack, later({ price: 310 }))).toBe('price');
+    const wider = later({ itemIds: [...feast.itemIds, kesari.id], dishes: [...feast.dishes, kesari] });
+    expect(packChange(plan.pack, wider)).toBe('dishes');
+    expect(updatedPlan(plan, offers, wider)).toMatchObject({ pack: { itemIds: [...feast.itemIds, kesari.id] }, dishes: [] });
+    expect(updatedPlan(plan, offers, [])).toEqual({ pack: null, dishes: [choose(kesari)] });
+  });
 });
 
 describe('the leaf', () => {

@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useBusiness } from '../auth/BusinessProvider';
 import { Button, LinkButton } from '../components/Button';
 import { DishRow } from '../components/owner/DishRow';
 import { isFiltering, matches, NO_FILTER, STATUS_LABELS, toDishStatus, type DishFilter } from '../components/owner/dishFilters';
 import { ItemForm } from '../components/owner/ItemForm';
-import { inOrder, moved, useSaveOrder } from '../components/owner/useSaveOrder';
+import { inOrder, useSaveOrder } from '../components/owner/useSaveOrder';
 import { MenuTabs } from '../components/owner/MenuTabs';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState, ErrorState, ListLoader } from '../components/States';
@@ -16,6 +16,7 @@ import { errorMessage } from '../services/api';
 import { useApi } from '../services/ApiProvider';
 import '../styles/owner-pages.css';
 import type { Category, MenuItem } from '../types';
+import { onOwnMenu } from '../utils/catering';
 import { formatInr } from '../utils/money';
 
 interface Menu { categories: Category[]; items: MenuItem[] }
@@ -50,8 +51,9 @@ export default function MenuItemsPage() {
 
 interface ListProps { businessId: string; menu: Menu; setItems: (update: (items: MenuItem[]) => MenuItem[]) => void }
 
-function DishList({ businessId, menu: { categories, items }, setItems }: ListProps) {
+function DishList({ businessId, menu: { categories, items: every }, setItems }: ListProps) {
   const { catering } = useBusiness().business;
+  const items = onOwnMenu(catering, every);
   const api = useApi();
   const notify = useToast();
   const [params, setParams] = useSearchParams();
@@ -71,8 +73,10 @@ function DishList({ businessId, menu: { categories, items }, setItems }: ListPro
   const patchItem = (id: string, patch: Partial<MenuItem>) => setItems((old) => old.map((item) => (item.id === id ? { ...item, ...patch } : item)));
 
   const changePrice = async (item: MenuItem, price: number) => {
-    await api.menu.updateItem(item.id, { price });
-    patchItem(item.id, { price });
+    // A dish made only for functions has a single price.
+    const patch = item.onMenu ? { price } : { price, guestPrice: price };
+    await api.menu.updateItem(item.id, patch);
+    patchItem(item.id, patch);
     notify(`${item.nameEn} is now ${formatInr(price)}.`);
   };
 
@@ -98,12 +102,18 @@ function DishList({ businessId, menu: { categories, items }, setItems }: ListPro
   };
 
   const saveOrder = useSaveOrder(api.menu.reorderItems, (ids) => setItems((old) => inOrder(old, ids)));
-  const groups = categories.map((category) => ({ category, dishes: items.filter((item) => item.categoryId === category.id) }));
+  const groups = categories.map((category) => ({ category, dishes: items.filter((item) => item.categoryId === category.id) }))
+    // A category with only catering dishes belongs to the other menu.
+    .filter(({ category, dishes }) => dishes.length || !every.some((item) => item.categoryId === category.id));
   const move = (item: MenuItem, step: -1 | 1) => {
-    const lists = groups.map(({ dishes }) => dishes.map(({ id }) => id));
-    const after = lists.flatMap((ids) => moved(ids, item.id, step) ?? ids);
+    // Dishes on the other menu keep their place between these.
+    const before = categories.flatMap(({ id }) => every.filter((row) => row.categoryId === id).map((row) => row.id));
+    const group = groups.find(({ category }) => category.id === item.categoryId)?.dishes ?? [];
+    const other = group[group.indexOf(item) + step]?.id;
+    if (!other) return;
+    const after = before.map((id) => (id === item.id ? other : id === other ? item.id : id));
     setItems((old) => inOrder(old, after));
-    void saveOrder(lists.flat(), after);
+    void saveOrder(before, after);
   };
 
   const filtering = isFiltering(filter);
@@ -115,8 +125,9 @@ function DishList({ businessId, menu: { categories, items }, setItems }: ListPro
   return (
     <>
       <MenuTabs />
-      <PageHeader title="Menu" action={<><Button variant="primary" onClick={() => setAdding(true)}>Add a dish</Button><LinkButton to="/dashboard/scan">Scan a menu card</LinkButton></>}>
+      <PageHeader title={catering === 'also' ? 'Restaurant menu' : 'Menu'} action={<><Button variant="primary" onClick={() => setAdding(true)}>Add a dish</Button><LinkButton to="/dashboard/scan">Scan a menu card</LinkButton></>}>
         {catering === 'only' ? 'Prices are for one person at a function. Tap one to change it. Switch a dish off when you do not offer it.' : 'Tap a price to change it. Switch a dish off when it is sold out.'}
+        {catering === 'also' && <> Your catering menu has its own dishes and rates. <Link to="/dashboard/catering">Go to the catering menu</Link></>}
       </PageHeader>
       <Filters filter={filter} categories={categories} onChange={setFilter} />
       {filtering && (

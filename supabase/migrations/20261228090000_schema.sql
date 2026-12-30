@@ -119,6 +119,8 @@ create table public.menu_items (
   -- What one guest at a function pays for this dish, typed by the owner. Null: not offered for catering.
   -- Not used while the business only caters: price is then already per guest.
   guest_price numeric(8, 2) check (guest_price >= 0 and guest_price <= 100000),
+  -- False: made only for functions, so it is on the catering menu and never on the restaurant's own.
+  on_menu boolean not null default true,
   food_type text not null check (food_type in ('veg', 'non_veg', 'egg')),
   available boolean not null default true,
   image_path text check (image_path ~ ('^' || business_id::text || '/[a-z0-9-]+\.(webp|jpg|png)$')),
@@ -134,6 +136,8 @@ create table public.menu_items (
   position integer not null check (position >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  -- Every dish is on at least one of the two menus.
+  check (on_menu or guest_price is not null),
   unique (id, business_id),
   -- The pair keeps a dish and its category inside the same restaurant.
   -- No cascade: delete_category() decides what happens to the dishes.
@@ -157,6 +161,22 @@ create table public.menu_combos (
   updated_at timestamptz not null default now()
 );
 create index menu_combos_business_idx on public.menu_combos (business_id, created_at);
+
+-- Ready-made menus for functions at one price per guest. Dishes are matched on reading, as for combos.
+create table public.catering_packages (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references public.businesses (id) on delete cascade,
+  name_en text not null check (char_length(btrim(name_en)) between 1 and 80),
+  name_ta text not null default '' check (char_length(name_ta) <= 80),
+  about_en text not null default '' check (char_length(about_en) <= 300),
+  about_ta text not null default '' check (char_length(about_ta) <= 300),
+  price numeric(8, 2) not null check (price >= 0 and price <= 100000),
+  item_ids uuid[] not null check (cardinality(item_ids) between 2 and 60 and array_position(item_ids, null) is null),
+  enabled boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index catering_packages_business_idx on public.catering_packages (business_id, created_at);
 
 -- The Menuza team. Rows are added only in the Supabase SQL editor: the application cannot write here.
 create table public.platform_admins (
@@ -247,6 +267,8 @@ create trigger menu_items_updated before update on public.menu_items
   for each row execute function public.set_updated_at();
 
 create trigger menu_combos_updated before update on public.menu_combos
+  for each row execute function public.set_updated_at();
+create trigger catering_packages_updated before update on public.catering_packages
   for each row execute function public.set_updated_at();
 
 -- New categories and dishes go to the end of the list unless a position is given.

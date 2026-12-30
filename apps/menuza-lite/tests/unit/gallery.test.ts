@@ -69,7 +69,9 @@ describe('the library itself', () => {
     expect(new Set(ids(PHOTOS)).size).toBe(PHOTOS.length);
     for (const entry of PHOTOS) {
       expect(entry.kind in KINDS, entry.id).toBe(true);
-      expect(entry.nameEn.trim() && entry.nameTa.trim() && entry.author.trim(), entry.id).toBeTruthy();
+      expect(entry.nameEn.trim() && entry.nameTa.trim(), entry.id).toBeTruthy();
+      if (entry.illustration) continue;
+      expect(entry.author.trim(), entry.id).toBeTruthy();
       expect([entry.licenceUrl, entry.sourceUrl].every((url) => url.startsWith('https://')), entry.id).toBe(true);
     }
   });

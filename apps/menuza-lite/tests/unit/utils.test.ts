@@ -104,7 +104,7 @@ describe('prices and amounts', () => {
 
 describe('forms', () => {
   const dish: ItemDraft = {
-    nameEn: ' Dosa ', nameTa: '', descriptionEn: '', descriptionTa: '', categoryId: 'c', guestPrice: null, price: '90', foodType: 'veg', available: true, imagePath: null,
+    nameEn: ' Dosa ', nameTa: '', descriptionEn: '', descriptionTa: '', categoryId: 'c', guestPrice: '', onMenu: true, onCatering: false, price: '90', foodType: 'veg', available: true, imagePath: null,
     ingredients: '', allergens: '', servingG: '', calories: '', proteinG: '', carbsG: '', fatG: '', fibreG: '', sodiumMg: '',
   };
   it('accepts a dish with only the essentials', () => {
@@ -113,6 +113,18 @@ describe('forms', () => {
   it('explains each problem', () => {
     const result = validateItem({ ...dish, nameEn: '', price: '-1', categoryId: '', calories: 'x' });
     expect(result.ok ? {} : Object.keys(result.errors).sort()).toEqual(['calories', 'categoryId', 'nameEn', 'price']);
+  });
+  it('asks for the price of each menu the dish is on, and for at least one menu', () => {
+    const problems = (change: Partial<ItemDraft>) => {
+      const result = validateItem({ ...dish, ...change });
+      return result.ok ? result.value : Object.keys(result.errors);
+    };
+    expect(problems({ onCatering: true, guestPrice: '' })).toEqual(['guestPrice']);
+    expect(problems({ onMenu: false })).toEqual(['onMenu']);
+    expect(problems({ onCatering: true, guestPrice: '45.50' })).toMatchObject({ onMenu: true, price: 90, guestPrice: 45.5 });
+    expect(problems({ onMenu: false, onCatering: true, price: '', guestPrice: '30' })).toMatchObject({ onMenu: false, price: 30, guestPrice: 30 });
+    expect(problems({ guestPrice: '30' })).toMatchObject({ guestPrice: null });
+    expect(problems({ onCatering: true, guestPrice: '30' })).not.toHaveProperty('onCatering');
   });
   it('saves the WhatsApp number in the form the link needs', () => {
     const draft = { name: 'Cafe', slug: 'cafe', description: '', descriptionTa: '', address: '1 Main Road', phone: '044 2811 1234', whatsapp: '98400 12345', openingHours: everyDay(), defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '' } as const;

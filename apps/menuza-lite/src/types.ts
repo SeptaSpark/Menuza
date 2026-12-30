@@ -56,6 +56,8 @@ export interface PublicItem {
   price: number;
   /** What one guest at a function pays. null: not offered for catering. See utils/catering.ts. */
   guestPrice: number | null;
+  /** false: made only for functions. It is on the catering menu and never on the restaurant's own. */
+  onMenu: boolean;
   foodType: FoodType;
   available: boolean;
   imagePath: string | null;
@@ -77,14 +79,20 @@ export interface PublicCombo { id: string; nameEn: string; nameTa: string; price
 export interface Combo extends PublicCombo { businessId: string; enabled: boolean }
 export type ComboInput = Omit<PublicCombo, 'id'> & { enabled: boolean };
 
+/** A ready-made menu for functions. `price` is for one guest. */
+export interface PublicPackage { id: string; nameEn: string; nameTa: string; aboutEn: string; aboutTa: string; price: number; itemIds: string[] }
+export interface CateringPackage extends PublicPackage { businessId: string; enabled: boolean }
+export type PackageInput = Omit<PublicPackage, 'id'> & { enabled: boolean };
+
 export interface RestaurantTable { id: string; businessId: string; code: string }
 
-/** What a customer receives. Hidden categories, their dishes and combos with such dishes are already left out. */
+/** What a customer receives. Hidden categories, their dishes, and combos and packages with such dishes are already left out. */
 export interface PublicMenu {
   business: PublicBusiness;
   categories: PublicCategory[];
   items: PublicItem[];
   combos: PublicCombo[];
+  packages: PublicPackage[];
 }
 
 export type AnalyticsEvent = {

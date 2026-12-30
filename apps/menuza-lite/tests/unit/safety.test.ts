@@ -1,4 +1,4 @@
-import { drawnUrl } from '../../src/services/demo/demoArt';
+import { samplePhotoUrl } from '../../src/services/demo/demoArt';
 import { createDemoDb } from '../../src/services/demo/demoData';
 import { crc32 } from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -45,7 +45,7 @@ describe('menu backup', () => {
     const business = (await api.business.getMine()) as Business;
     const items = await api.menu.listItems(business.id);
     const [first, second] = items;
-    // The sample dishes come with drawings; only the two pictures below should be fetched.
+    // The sample dishes come with drawings; only the cover and the two pictures below should be fetched.
     for (const item of items) await api.menu.updateItem(item.id, { imagePath: null });
     for (const [item, path] of [[first, 'x/item-1.webp'], [second, 'x/item-2.jpg']] as const) await api.menu.updateItem(item?.id ?? '', { imagePath: path });
     vi.spyOn(api.images, 'download').mockImplementation(async (path) => {
@@ -54,11 +54,11 @@ describe('menu backup', () => {
     });
     const { entries, dishes, missing } = await menuBackup(api, business, new Date());
     expect([dishes, missing]).toEqual([items.length, 1]);
-    expect(entries.map((entry) => entry.name)).toEqual(['READ ME.txt', 'dishes.csv', 'combos.csv', 'backup.json', 'pictures/001-ghee-podi-idli.webp']);
+    expect(entries.map((entry) => entry.name)).toEqual(['READ ME.txt', 'dishes.csv', 'combos.csv', 'packages.csv', 'backup.json', 'pictures/001-cover.webp', 'pictures/002-ghee-podi-idli.webp']);
     const text = (name: string) => new TextDecoder().decode(entries.find((entry) => entry.name === name)?.bytes);
     expect(text('dishes.csv').trim().split('\r\n')).toHaveLength(items.length + 1);
     expect(text('dishes.csv')).toContain('Chicken Biryani,சிக்கன் பிரியாணி');
-    expect(text('dishes.csv')).toMatch(/Chicken Biryani,.*,260,160,Non-veg/);
+    expect(text('dishes.csv')).toMatch(/Chicken Biryani,.*,260,Yes,160,Non-veg/);
     expect(text('combos.csv')).toContain('Lunch Combo,மதிய காம்போ,289,Chicken Biryani + Filter Coffee,Yes');
     expect(JSON.parse(text('backup.json'))).toMatchObject({ version: 1, business: { id: business.id }, items: expect.arrayContaining([expect.objectContaining({ nameEn: 'Masala Dosa', price: 110 })]) });
   });
@@ -110,7 +110,7 @@ it('makes the codes of the RFC 6238 test table', () => {
   expect([totp(key, 59_000), totp(key, 1_111_111_109_000)]).toEqual(['287082', '081804']);
 });
 
-it('has a drawing for every sample dish', () => {
+it('finds the file of every sample dish that has a photo', () => {
   const { items } = createDemoDb(Date.now());
-  expect(items.filter((item) => !drawnUrl(item.imagePath ?? '')).map((item) => item.nameEn)).toEqual([]);
+  expect(items.filter((item) => item.imagePath && !samplePhotoUrl(item.imagePath)).map((item) => item.nameEn)).toEqual([]);
 });

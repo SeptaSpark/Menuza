@@ -75,7 +75,7 @@ describe('the photo library in the dish form', () => {
     expect(within(form).getByText(/Example photo of Idli chosen/)).toBeVisible();
     expect(within(form).getByRole('button', { name: 'Choose from our photos' })).toHaveFocus();
 
-    await user.type(within(form).getByLabelText('Price'), '40');
+    await user.type(within(form).getByLabelText('Price for one plate'), '40');
     await user.click(within(form).getByRole('button', { name: 'Add dish' }));
     await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
     const [business, kind, file] = upload.mock.calls[0] ?? [];

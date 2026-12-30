@@ -16,7 +16,7 @@
 7. Choose a colour, or use the restaurant's own. The app darkens it if text would be hard to read.
 8. Add a link to the restaurant's Google reviews.
 9. Use a ready-made menu template that the Menuza team has given them: a design for their kind of shop, and dish names in both languages to start from. A dish is added only when the owner types its price.
-10. Offer catering for functions, beside the normal menu or as the only business: a price per person for each dish, a smallest number of members and days of notice.
+10. Offer catering for functions, as a separate menu beside the restaurant menu or as the only business: dishes on either menu or both, a price for each menu, ready-made packages at one price per person, a smallest number of members and days of notice.
 11. See menu opens, most viewed dishes, language choice, table activity and WhatsApp taps.
 
 ## What the Menuza team can do
@@ -40,6 +40,7 @@ Where catering is offered: enter the number of members (required), and if known 
 - The price shown for a combo is the price in the order and in the message.
 - A catering quotation is an **estimate**. The page and the message say that nothing is booked and that the caterer confirms the price, the date and what is available.
 - A price per person is typed by the owner, never worked out from the menu price. For a business that only caters, the price on the Menu page is the price per person, and the owner is asked before switching.
+- A package is shown only while every dish in it is on the catering menu. Its dishes are not charged again; dishes added to it are. A customer who takes a package apart pays the price of each dish.
 - "Sold out" is about today, so it does not take a dish out of catering beside a normal menu. For a business that only caters, a dish that is switched off is not offered.
 - A shared leaf holds dishes, members, date, meal and occasion. It holds no price and no note, so nobody can pass on a changed price, a name or a phone number.
 - Demo data and real data never share a store.

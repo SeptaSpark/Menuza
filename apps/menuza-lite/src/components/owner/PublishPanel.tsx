@@ -3,6 +3,7 @@ import { useBusiness } from '../../auth/BusinessProvider';
 import { errorMessage } from '../../services/api';
 import { useApi } from '../../services/ApiProvider';
 import type { BusinessStatus } from '../../types';
+import { onOwnMenu } from '../../utils/catering';
 import { Button } from '../Button';
 import { ConfirmDialog } from '../Dialog';
 import { useToast } from '../Toast';
@@ -25,7 +26,7 @@ export function PublishPanel() {
     try {
       const [categories, items] = await Promise.all([api.menu.listCategories(business.id), api.menu.listItems(business.id)]);
       const visible = new Set(categories.filter((category) => category.enabled).map((category) => category.id));
-      if (items.some((item) => visible.has(item.categoryId))) await setStatus('published');
+      if (onOwnMenu(business.catering, items).some((item) => visible.has(item.categoryId))) await setStatus('published');
       else setAsking('publish-empty');
     } catch (cause) {
       notify(errorMessage(cause), 'error');

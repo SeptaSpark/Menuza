@@ -633,6 +633,19 @@ test('a restaurant adds catering, and a family shares a leaf and sends it', asyn
   await page.getByLabel('Filter Coffee: price per person in rupees').fill('15');
   await page.getByRole('button', { name: 'Save prices' }).click();
   await expect(page.getByText('Catering prices saved.')).toBeVisible();
+  // A dish made only for functions.
+  await page.getByRole('button', { name: 'Add a catering dish' }).click();
+  await page.getByLabel('Name in English').fill('Wedding Payasam');
+  await page.getByLabel('Price per person', { exact: true }).fill('30');
+  await page.getByRole('button', { name: 'Add dish' }).click();
+  await expect(page.getByText('Wedding Payasam added to your catering menu.')).toBeVisible();
+  await page.getByRole('button', { name: 'Add a package' }).click();
+  await page.getByLabel('Name in English').fill('Gold');
+  await page.getByRole('checkbox', { name: 'Masala Dosa' }).check();
+  await page.getByRole('checkbox', { name: 'Wedding Payasam' }).check();
+  await page.getByLabel('Price per person', { exact: true }).fill('70');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add package' }).click();
+  await expect(page.getByText('Gold added.')).toBeVisible();
 
   const family = await browser.newContext({ baseURL, viewport: PHONE, permissions: ['clipboard-read', 'clipboard-write'] });
   const customer = await family.newPage();
@@ -640,12 +653,19 @@ test('a restaurant adds catering, and a family shares a leaf and sends it', asyn
   // The computer's own share window would open over the test.
   await customer.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }));
   await customer.goto(`/m/${business.slug}`);
+  await customer.getByRole('button', { name: 'List' }).click();
+  await expect(customer.getByText('Masala Dosa').first()).toBeVisible();
+  await expect(customer.getByText('Wedding Payasam')).toHaveCount(0);
   await customer.getByRole('link', { name: 'Catering for functions' }).click();
   await customer.getByLabel('Number of members').fill('99');
   await customer.getByRole('button', { name: 'Choose dishes' }).click();
   await expect(customer.getByText('The smallest function we take is 100 members.')).toBeVisible();
   await customer.getByLabel('Number of members').fill('150');
   await customer.getByRole('button', { name: 'Choose dishes' }).click();
+  await expect(customer.getByRole('button', { name: /^Veg ?Wedding Payasam/ })).toContainText('₹30');
+  await customer.getByRole('button', { name: 'Choose this package: Gold' }).click();
+  await expect(customer.locator('.ct-bar')).toContainText('₹10,500');
+  await customer.getByRole('button', { name: 'Chosen: Gold' }).click();
   await customer.getByRole('button', { name: /^Veg ?Masala Dosa/ }).click();
   await customer.getByRole('button', { name: /^Veg ?Filter Coffee/ }).click();
   await customer.locator('.ct-bar').getByRole('button', { name: 'Quotation' }).click();

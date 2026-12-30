@@ -1,4 +1,4 @@
-import type { AnalyticsEvent, Business, Category, Combo, FoodType, MenuItem, RestaurantTable, SeenProblem } from '../../types';
+import type { AnalyticsEvent, Business, CateringPackage, Category, Combo, FoodType, MenuItem, RestaurantTable, SeenProblem } from '../../types';
 import { NO_CATERING } from '../../utils/catering';
 import { everyDay } from '../../utils/hours';
 
@@ -13,6 +13,7 @@ export interface DemoDb {
   categories: Category[];
   items: MenuItem[];
   combos: Combo[];
+  packages: CateringPackage[];
   tables: RestaurantTable[];
   events: StoredEvent[];
   problems: SeenProblem[];
@@ -24,7 +25,9 @@ type Dish = {
   price: number;
   /** For catering, per guest. */
   guest?: number;
-  /** A library photo in place of the drawing. */
+  /** Not on the restaurant's own menu. The price is then the one per guest. */
+  cateringOnly?: true;
+  /** The id of a library photo. A dish without one has no picture. */
   photo?: string;
   type?: FoodType;
   soldOut?: true;
@@ -41,16 +44,16 @@ const MARINA: Section[] = [
     dishes: [
       { name: ['Ghee Podi Idli', 'நெய் பொடி இட்லி'], about: ['Mini idlis tossed in gunpowder and ghee', 'பொடியும் நெய்யும் சேர்த்த மினி இட்லி'], price: 90, photo: 'podi-idli', ingredients: 'Rice, urad dal, chilli podi, ghee', allergens: 'Dairy', nutrition: [160, 290, 8, 42, 10, 3, 480] },
       { name: ['Masala Dosa', 'மசாலா தோசை'], about: ['Crisp dosa with potato masala, sambar and two chutneys', 'உருளைக்கிழங்கு மசாலா, சாம்பார், இரண்டு சட்னியுடன்'], price: 110, photo: 'masala-dosa', ingredients: 'Rice, urad dal, potato, onion, curry leaves', nutrition: [210, 360, 8, 54, 12, 4, 620] },
-      { name: ['Ven Pongal', 'வெண் பொங்கல்'], about: ['Soft rice and moong dal with pepper, cumin and cashew', 'மிளகு, சீரகம், முந்திரி சேர்த்த பொங்கல்'], price: 95, guest: 40, ingredients: 'Rice, moong dal, ghee, pepper, cashew', allergens: 'Dairy, cashew', nutrition: [250, 380, 10, 52, 14, 3, 560] },
-      { name: ['Medu Vada (2)', 'மெது வடை (2)'], about: ['Fried fresh, served with coconut chutney', 'சுடச்சுட, தேங்காய் சட்னியுடன்'], price: 70, guest: 30, soldOut: true, ingredients: 'Urad dal, pepper, curry leaves', nutrition: [100, 270, 9, 26, 14, 5, 430] },
+      { name: ['Ven Pongal', 'வெண் பொங்கல்'], about: ['Soft rice and moong dal with pepper, cumin and cashew', 'மிளகு, சீரகம், முந்திரி சேர்த்த பொங்கல்'], price: 95, photo: 'ven-pongal', guest: 40, ingredients: 'Rice, moong dal, ghee, pepper, cashew', allergens: 'Dairy, cashew', nutrition: [250, 380, 10, 52, 14, 3, 560] },
+      { name: ['Medu Vada (2)', 'மெது வடை (2)'], about: ['Fried fresh, served with coconut chutney', 'சுடச்சுட, தேங்காய் சட்னியுடன்'], price: 70, photo: 'medu-vada', guest: 30, soldOut: true, ingredients: 'Urad dal, pepper, curry leaves', nutrition: [100, 270, 9, 26, 14, 5, 430] },
     ],
   },
   {
     name: ['Starters', 'தொடக்க உணவுகள்'],
     dishes: [
       { name: ['Chicken 65', 'சிக்கன் 65'], about: ['Spicy fried chicken with curry leaves', 'கறிவேப்பிலையுடன் காரமான பொரித்த கோழி'], price: 210, photo: 'chicken-65', guest: 75, type: 'non_veg', ingredients: 'Chicken, curd, chilli, curry leaves', allergens: 'Dairy', nutrition: [180, 370, 29, 12, 23, 1, 780] },
-      { name: ['Paneer Tikka', 'பன்னீர் டிக்கா'], about: ['Char-grilled paneer with capsicum and onion', 'குடைமிளகாய், வெங்காயத்துடன் சுட்ட பன்னீர்'], price: 220, guest: 80, ingredients: 'Paneer, curd, capsicum, tikka spices', allergens: 'Dairy', nutrition: [180, 280, 16, 10, 19, 2, 410] },
-      { name: ['Nethili Fry', 'நெத்திலி வறுவல்'], about: ['Crisp anchovies, straight from Kasimedu', 'காசிமேட்டிலிருந்து வந்த மொறுமொறு நெத்திலி'], price: 240, type: 'non_veg', ingredients: 'Anchovy, chilli, turmeric, rice flour', allergens: 'Fish', nutrition: [150, 310, 27, 14, 16, 1, 690] },
+      { name: ['Paneer Tikka', 'பன்னீர் டிக்கா'], about: ['Char-grilled paneer with capsicum and onion', 'குடைமிளகாய், வெங்காயத்துடன் சுட்ட பன்னீர்'], price: 220, photo: 'paneer-tikka', guest: 80, ingredients: 'Paneer, curd, capsicum, tikka spices', allergens: 'Dairy', nutrition: [180, 280, 16, 10, 19, 2, 410] },
+      { name: ['Nethili Fry', 'நெத்திலி வறுவல்'], about: ['Crisp anchovies, straight from Kasimedu', 'காசிமேட்டிலிருந்து வந்த மொறுமொறு நெத்திலி'], price: 240, photo: 'nethili-fry', type: 'non_veg', ingredients: 'Anchovy, chilli, turmeric, rice flour', allergens: 'Fish', nutrition: [150, 310, 27, 14, 16, 1, 690] },
     ],
   },
   {
@@ -58,7 +61,7 @@ const MARINA: Section[] = [
     dishes: [
       { name: ['Chicken Biryani', 'சிக்கன் பிரியாணி'], about: ['Seeraga samba rice, tender chicken, onion raita', 'சீரக சம்பா அரிசி, கோழி, வெங்காய பச்சடி'], price: 260, photo: 'chicken-biryani', guest: 160, type: 'non_veg', ingredients: 'Seeraga samba rice, chicken, ghee, mint, whole spices', allergens: 'Dairy', nutrition: [350, 540, 28, 58, 21, 3, 890] },
       { name: ['Mutton Biryani', 'மட்டன் பிரியாணி'], about: ['Slow-cooked mutton in the same samba rice', 'மெதுவாக வெந்த மட்டனுடன் சீரக சம்பா'], price: 340, photo: 'mutton-biryani', guest: 230, type: 'non_veg', ingredients: 'Seeraga samba rice, mutton, ghee, mint, whole spices', allergens: 'Dairy', nutrition: [350, 610, 30, 57, 28, 3, 920] },
-      { name: ['Egg Biryani', 'முட்டை பிரியாணி'], about: ['Biryani rice with two boiled eggs', 'இரண்டு வேகவைத்த முட்டைகளுடன்'], price: 180, guest: 120, type: 'egg', ingredients: 'Seeraga samba rice, egg, ghee, mint', allergens: 'Egg, dairy', nutrition: [320, 470, 16, 60, 17, 3, 780] },
+      { name: ['Egg Biryani', 'முட்டை பிரியாணி'], about: ['Biryani rice with two boiled eggs', 'இரண்டு வேகவைத்த முட்டைகளுடன்'], price: 180, photo: 'egg-biryani', guest: 120, type: 'egg', ingredients: 'Seeraga samba rice, egg, ghee, mint', allergens: 'Egg, dairy', nutrition: [320, 470, 16, 60, 17, 3, 780] },
       { name: ['South Indian Meals', 'தென்னிந்திய சாப்பாடு'], about: ['Rice, sambar, rasam, kootu, poriyal, curd and appalam', 'சாதம், சாம்பார், ரசம், கூட்டு, பொரியல், தயிர், அப்பளம்'], price: 150, guest: 140, allergens: 'Dairy', nutrition: [550, 720, 18, 122, 16, 11, 1150] },
     ],
   },
@@ -82,7 +85,15 @@ const MARINA: Section[] = [
     name: ['Desserts', 'இனிப்புகள்'],
     dishes: [
       { name: ['Elaneer Payasam', 'இளநீர் பாயசம்'], about: ['Tender coconut in chilled coconut milk', 'குளிர்ந்த தேங்காய்ப் பாலில் இளநீர் வழுக்கை'], price: 110, guest: 50, allergens: 'Coconut, dairy', nutrition: [150, 240, 3, 28, 13, 2, 45] },
-      { name: ['Jigarthanda', 'ஜிகர்தண்டா'], about: ['Madurai’s own: milk, sarsaparilla and ice cream', 'மதுரை ஸ்பெஷல்: பால், நன்னாரி, ஐஸ்கிரீம்'], price: 95, allergens: 'Dairy', nutrition: [250, 330, 8, 46, 12, 1, 140] },
+      { name: ['Jigarthanda', 'ஜிகர்தண்டா'], about: ['Madurai’s own: milk, sarsaparilla and ice cream', 'மதுரை ஸ்பெஷல்: பால், நன்னாரி, ஐஸ்கிரீம்'], price: 95, photo: 'jigarthanda', allergens: 'Dairy', nutrition: [250, 330, 8, 46, 12, 1, 140] },
+    ],
+  },
+  {
+    name: ['Wedding specials', 'விசேஷ உணவுகள்'],
+    dishes: [
+      { name: ['Vegetable Biryani', 'வெஜிடபிள் பிரியாணி'], about: ['Cooked at your hall in one large vessel', 'மண்டபத்திலேயே பெரிய பாத்திரத்தில் சமைப்பது'], price: 90, cateringOnly: true, photo: 'veg-biryani' },
+      { name: ['Kesari', 'கேசரி'], about: ['The first sweet on the leaf', 'இலையில் முதல் இனிப்பு'], price: 25, cateringOnly: true, photo: 'kesari', allergens: 'Dairy, nuts' },
+      { name: ['Badam Kheer', 'பாதாம் கீர்'], about: ['Served warm or chilled', 'சூடாகவோ குளிர்ச்சியாகவோ'], price: 45, cateringOnly: true, photo: 'badam-kheer', allergens: 'Dairy, nuts' },
     ],
   },
 ];
@@ -147,12 +158,6 @@ const KAVERI: Section[] = [
   },
 ];
 
-/** Dishes without a library photo have a drawing. These are the ones whose file is not simply named after the dish. See demoArt.ts. */
-const DRAWN: Record<string, string> = {
-  'Ven Pongal': 'pongal', 'Medu Vada (2)': 'vada', 'South Indian Meals': 'meals', 'Elaneer Payasam': 'payasam',
-};
-const drawnPath = (dish: string) => `demo/${DRAWN[dish] ?? dish.toLowerCase().replace(/ /g, '-')}.svg`;
-
 function buildMenu(businessId: string, sections: Section[]): { categories: Category[]; items: MenuItem[] } {
   const categories: Category[] = [];
   const items: MenuItem[] = [];
@@ -165,13 +170,19 @@ function buildMenu(businessId: string, sections: Section[]): { categories: Categ
         id: `${businessId}-i${items.length + 1}`, businessId, categoryId, position: items.length,
         nameEn: dish.name[0], nameTa: dish.name[1], descriptionEn: dish.about[0], descriptionTa: dish.about[1],
         price: dish.price, foodType: dish.type ?? 'veg', available: !dish.soldOut,
-        guestPrice: dish.guest ?? null, imagePath: dish.photo ? `demo/${dish.photo}.webp` : drawnPath(dish.name[0]),
+        guestPrice: dish.cateringOnly ? dish.price : (dish.guest ?? null), onMenu: !dish.cateringOnly, imagePath: dish.photo ? `demo/${dish.photo}.webp` : null,
         ingredients: dish.ingredients ?? '', allergens: dish.allergens ?? '',
         servingG, calories, proteinG, carbsG, fatG, fibreG, sodiumMg,
       });
     }
   });
   return { categories, items };
+}
+
+type Words = [en: string, ta: string];
+function pack(businessId: string, items: MenuItem[], number: number, name: Words, about: Words, price: number, dishes: string[]): CateringPackage {
+  const { itemIds } = combo(businessId, items, name, dishes, price);
+  return { id: `${businessId}-pack${number}`, businessId, nameEn: name[0], nameTa: name[1], aboutEn: about[0], aboutTa: about[1], price, itemIds, enabled: true };
 }
 
 function combo(businessId: string, items: MenuItem[], name: [en: string, ta: string], dishes: string[], price: number): Combo {
@@ -235,7 +246,7 @@ export function createDemoDb(now: number): DemoDb {
         descriptionTa: 'கடற்கரைக்கு அருகில் டிபன், சீரக சம்பா பிரியாணி, ஃபில்டர் காபி.',
         address: '12 Beach Road, Triplicane, Chennai 600005', phone: '+91 90000 00000', whatsapp: '919000000000',
         openingHours: everyDay({ open: '07:00', close: '15:30' }, { open: '18:00', close: '22:30' }),
-        logoPath: null, coverPath: null, defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '',
+        logoPath: null, coverPath: 'demo/chicken-biryani.webp', defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '',
         status: 'published', suspended: false, allowedTemplates: ['tiffin-centre', 'dosa-corner', 'biryani', 'chettinad', 'seafood', 'parotta-stall'], createdAt: daysAgo(40),
         catering: 'also', cateringMinGuests: 25, cateringNoticeDays: 3,
       },
@@ -244,7 +255,7 @@ export function createDemoDb(now: number): DemoDb {
         description: 'Degree coffee and evening snacks near the tank.', descriptionTa: 'குளத்தருகே டிகிரி காபியும் மாலை சிற்றுண்டியும்.',
         address: '4 North Mada Street, Mylapore, Chennai 600004', phone: '+91 90000 00001', whatsapp: '919000000001',
         openingHours: everyDay({ open: '06:00', close: '21:00' }),
-        logoPath: null, coverPath: null, defaultLanguage: 'ta', theme: 'coffee', brandColor: null, template: null, googleReviewUrl: '',
+        logoPath: null, coverPath: 'demo/filter-coffee.webp', defaultLanguage: 'ta', theme: 'coffee', brandColor: null, template: null, googleReviewUrl: '',
         status: 'published', suspended: false, allowedTemplates: ['filter-coffee', 'tea-stall', 'cafe'], createdAt: daysAgo(21), ...NO_CATERING,
       },
       {
@@ -261,6 +272,13 @@ export function createDemoDb(now: number): DemoDb {
     categories: [...marinaMenu.categories, ...mylaporeMenu.categories, ...kaveriMenu.categories],
     items: [...marinaMenu.items, ...mylaporeMenu.items, ...kaveriMenu.items],
     combos: [combo(marina, marinaMenu.items, ['Lunch Combo', 'மதிய காம்போ'], ['Chicken Biryani', 'Filter Coffee'], 289)],
+    packages: [
+      pack(marina, marinaMenu.items, 1, ['Silver', 'சில்வர்'], ['A simple vegetarian lunch', 'எளிமையான சைவ மதிய உணவு'], 179, ['Medu Vada (2)', 'South Indian Meals', 'Kesari']),
+      pack(marina, marinaMenu.items, 2, ['Gold', 'கோல்ட்'], ['Biryani with a starter and a sweet', 'பிரியாணி, தொடக்க உணவு, இனிப்புடன்'], 249, ['Chicken 65', 'Chicken Biryani', 'Badam Kheer']),
+      pack(kaveri, kaveriMenu.items, 1, ['Morning Muhurtham', 'காலை முகூர்த்தம்'], ['Wedding breakfast on the banana leaf', 'வாழை இலையில் கல்யாண காலை விருந்து'], 110, ['Idli', 'Masala Dosa', 'Sambar', 'Kesari', 'Filter Coffee']),
+      pack(kaveri, kaveriMenu.items, 2, ['Veg Feast', 'சைவ விருந்து'], ['For housewarmings and receptions', 'புதுமனை புகுவிழா, வரவேற்புக்கு'], 225, ['Parotta', 'Vegetable Biryani', 'Rasam', 'Paneer Butter Masala', 'Pakoda', 'Gulab Jamun']),
+      pack(kaveri, kaveriMenu.items, 3, ['Biryani Feast', 'பிரியாணி விருந்து'], ['', ''], 299, ['Chicken Biryani', 'Chicken 65', 'Chicken Curry', 'Badam Kheer']),
+    ],
     tables,
     events: sampleEvents(marina, marinaMenu.items, tables, now),
     problems: [],

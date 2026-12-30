@@ -81,6 +81,8 @@ Status is `Pass`, `Fail`, `Blocked` or `Not run`. A case is `Pass` only when som
 | TC-60 | AC-2 | Fill the leaf on 320, 390 and 1280 px screens in both languages, open the quotation, go back | Every dish times the members adds up; the message says it is an enquiry; nothing is wider than the screen; Back keeps the leaf | `demo.spec.ts`, `catering.test.tsx` | Pass |
 | TC-61 | AC-2 | Change a price and drop a dish while a customer is choosing; open a shared leaf after a price went up | The customer is told and cannot send before accepting; the shared leaf shows today's price and never the note | `live.spec.ts`, `catering.test.tsx` | Pass |
 | TC-62 | AC-4 | Switch catering off; set prices per person as another owner; save limits out of range | Prices per person are not sent out; another owner changes nothing; the database refuses the limits | `security.test.ts`, `service-contract.test.ts` | Pass |
+| TC-63 | AC-2 | Give a restaurant that also caters a dish only for functions, and a shared dish with two prices | The dish is on the catering menu only, never on the restaurant menu or in a combo; each menu shows its own price; a dish cannot be on neither | `catering.test.tsx`, `security.test.ts`, `utils.test.ts`, `live.spec.ts` | Pass |
+| TC-64 | AC-2 | Make a package; choose it as a customer, add a dish, take it apart; change its price, hide it, or drop one of its dishes | One line at the package price, extra dishes added once; the customer is told of a change before sending; a package with a missing dish is not shown and the owner is told | `catering.test.tsx`, `catering.test.ts`, `security.test.ts`, `service-contract.test.ts`, `live.spec.ts` | Pass |
 
 ## Results
 
@@ -139,5 +141,7 @@ Status is `Pass`, `Fail`, `Blocked` or `Not run`. A case is `Pass` only when som
 **Dish photos (TC-58):** 56 photos that need no credit were downloaded from Wikimedia Commons, and each was looked at. 35 were kept; the others showed the wrong dish, were poor, showed strangers, or had a doubtful owner. All 411 fast tests and 51 browser tests (in visible Chrome) pass. The Reviewer and QA have not looked at the scan or the photos.
 
 **Catering (TC-59 to TC-62):** All 448 fast tests and 55 browser tests (in visible Chrome) pass. The pages were looked at on 320, 390 and 1280 px screens. The Reviewer and QA have not looked at it, and the Tamil texts have not been read by a native speaker.
+
+**Separate menus and packages (TC-63, TC-64):** All 461 fast tests and 56 browser tests (in visible Chrome) pass. The pages were looked at on 320, 390 and 1280 px screens. Not reviewed independently, and the Tamil texts have not been checked by a native speaker.
 
 **New look and sample photos:** All 448 fast tests and 56 browser tests (in visible Chrome) pass. The customer menu, the owner and team pages, the pop-up forms and all six menu layouts were looked at on phone and computer sizes, and the menu also in Tamil at 320 px. A new test keeps the Save button in Settings clear of the bottom menu on a phone. The Reviewer and QA have not looked at the new look, and it has not been tried on a real phone or in Safari.

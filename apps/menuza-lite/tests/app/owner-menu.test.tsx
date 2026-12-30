@@ -109,7 +109,7 @@ describe('dishes', () => {
   it('adds a dish and refuses a missing or negative price', async () => {
     const { user } = renderApp('/dashboard/menu?add=1', api);
     const dialog = await screen.findByRole('dialog', { name: 'Add a dish' });
-    const price = within(dialog).getByLabelText('Price');
+    const price = within(dialog).getByLabelText('Price for one plate');
     await user.type(within(dialog).getByLabelText('Name in English'), 'Onion Uttapam');
     await user.type(price, '-20');
     await user.click(within(dialog).getByRole('button', { name: 'Add dish' }));
@@ -153,7 +153,7 @@ describe('dishes', () => {
     const { user } = renderApp('/dashboard/menu?add=1', api);
     const dialog = await screen.findByRole('dialog', { name: 'Add a dish' });
     await user.type(within(dialog).getByLabelText('Name in English'), 'Adai');
-    await user.type(within(dialog).getByLabelText('Price'), '80');
+    await user.type(within(dialog).getByLabelText('Price for one plate'), '80');
     await user.upload(within(dialog).getByLabelText(/picture|photo/i), new File(['x'], 'a.png', { type: 'image/png' }));
     await user.click(within(dialog).getByRole('button', { name: 'Add dish' }));
     expect(await within(dialog).findByText('Could not reach Menuza.')).toBeVisible();

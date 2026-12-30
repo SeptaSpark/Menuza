@@ -12,6 +12,7 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { useApi } from '../services/ApiProvider';
 import '../styles/analytics.css';
 import '../styles/owner-pages.css';
+import { onOwnMenu } from '../utils/catering';
 import { menuPath } from '../utils/links';
 
 const ACTIONS = [
@@ -30,11 +31,12 @@ export default function OverviewPage() {
   const api = useApi();
   const { business } = useBusiness();
   const menu = useLoad(useCallback(async () => {
-    const [categories, items] = await Promise.all([api.menu.listCategories(business.id), api.menu.listItems(business.id)]);
+    const [categories, every] = await Promise.all([api.menu.listCategories(business.id), api.menu.listItems(business.id)]);
+    const items = onOwnMenu(business.catering, every);
     const available = items.filter((item) => item.available).length;
-    const picture = new Map(items.map((item) => [item.id, api.images.url(item.imagePath)]));
+    const picture = new Map(every.map((item) => [item.id, api.images.url(item.imagePath)]));
     return { picture, categories: categories.length, items: items.length, available, soldOut: items.length - available, noTamil: items.filter((item) => !item.nameTa).length };
-  }, [api, business.id]));
+  }, [api, business.id, business.catering]));
   const activity = useLoad(useCallback(() => api.analytics.summary(business.id, null), [api, business.id]));
 
   const steps: SetupStep[] = menu.data ? [
@@ -49,13 +51,12 @@ export default function OverviewPage() {
 
   const visible = business.status !== 'published' ? 'Your menu is a draft. Only you can see it.'
     : business.suspended ? 'Customers cannot see your menu for now.' : 'Customers can see your menu.';
-  const pictures = [...new Set([...menu.data?.picture.values() ?? []].filter((url) => url !== null))].slice(0, 3);
   const popular = activity.data?.topItems.slice(0, 4) ?? [];
   const dishes = menu.data?.items ? ` ${menu.data.available} of ${menu.data.items} dishes can be ordered.` : '';
 
   return (
     <>
-      <PageHero title="Overview" pictures={pictures}>{visible}{business.status === 'published' && !business.suspended && dishes}</PageHero>
+      <PageHero title="Overview">{visible}{business.status === 'published' && !business.suspended && dishes}</PageHero>
       {menu.error && <ErrorState message={menu.error} onRetry={menu.reload} />}
       {!menu.data && !menu.error && <ListLoader rows={3} />}
       {menu.data && (
@@ -80,21 +81,25 @@ export default function OverviewPage() {
         <h2 id="activity-figures">Customer activity <span className="muted">since you started</span></h2>
         {Boolean(activity.data?.menuOpens) && <DemoBanner sampleActivity />}
         {activity.data ? (
-          <dl className="figures">
-            <Figure label="Menu opens" value={activity.data.menuOpens} to="/dashboard/analytics" />
-            <Figure label="WhatsApp order-request taps" value={activity.data.whatsappClicks} to="/dashboard/analytics" />
-          </dl>
+          <div className="activity">
+            <div>
+              <dl className="figures">
+                <Figure label="Menu opens" value={activity.data.menuOpens} to="/dashboard/analytics" />
+                <Figure label="WhatsApp order-request taps" value={activity.data.whatsappClicks} to="/dashboard/analytics" />
+              </dl>
+              <p className="muted">A tap means a customer opened WhatsApp to send you a request. It is not a confirmed order.</p>
+            </div>
+            {popular.length > 0 && (
+              <section className="popular" aria-labelledby="popular-title">
+                <h3 id="popular-title">Dishes customers look at most</h3>
+                <BarList unit="views" rows={popular.map((item) => ({ key: item.itemId, label: item.nameEn, value: item.views, picture: menu.data?.picture.get(item.itemId) ?? null }))} />
+              </section>
+            )}
+          </div>
         ) : activity.error ? (
           <div className="card figures-error" role="alert"><p>{activity.error}</p><Button onClick={activity.reload}>Try again</Button></div>
         ) : <ListLoader rows={1} />}
-        <p className="muted">A tap means a customer opened WhatsApp to send you a request. It is not a confirmed order.</p>
       </section>
-      {popular.length > 0 && (
-        <section className="figures-section" aria-labelledby="popular-title">
-          <h2 id="popular-title">Dishes customers look at most</h2>
-          <div className="card popular"><BarList unit="views" rows={popular.map((item) => ({ key: item.itemId, label: item.nameEn, value: item.views, picture: menu.data?.picture.get(item.itemId) ?? null }))} /></div>
-        </section>
-      )}
     </>
   );
 }

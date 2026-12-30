@@ -256,13 +256,13 @@ test('the menu book shows the same dishes and order, with or without animation',
   await expect(page.locator('.pm-strip')).toHaveCount(0, { timeout: 1 });
 });
 
-test('every sample dish shows its picture, and in Tamil on a small phone nothing covers a heading', async ({ browser }) => {
+test('every sample picture loads, and in Tamil on a small phone nothing covers a heading', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await page.goto('/m/marina-spice');
   await page.getByRole('button', { name: 'List', exact: true }).click();
   const pictures = page.locator('.pm-section img');
-  await expect(pictures).toHaveCount(20);
+  await expect(pictures).toHaveCount(17);
   await pictures.evaluateAll((images) => images.forEach((image) => image.setAttribute('loading', 'eager')));
   await expect.poll(() => pictures.evaluateAll((images) => images.filter((image) => !(image as HTMLImageElement).naturalWidth).length)).toBe(0);
 

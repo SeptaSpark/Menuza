@@ -120,6 +120,11 @@ for (const width of [320, 390, 1280]) {
   test(`a visitor finds a restaurant in the list on a ${width} px screen, in both languages`, async ({ page }) => {
     await page.setViewportSize({ width, height: 760 });
     await page.goto('/');
+    // The home page shows them at once, without an account.
+    await expect(page.locator('.home-restaurants .dir-card')).toHaveCount(3);
+    await expect(page.getByRole('heading', { name: 'Restaurants on Menuza' })).toBeInViewport();
+    expect(await smallTargets(page)).toEqual([]);
+    await expectNoSidewaysScroll(page);
     await page.getByRole('link', { name: 'Browse restaurants' }).first().click();
     await expect(page.getByRole('heading', { level: 1, name: 'Restaurants on Menuza' })).toBeVisible();
     await expect(page.locator('.dir-card')).toHaveCount(3);

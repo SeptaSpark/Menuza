@@ -95,6 +95,40 @@ describe('directory', () => {
   });
 });
 
+describe('the home page', () => {
+  it('shows the listed restaurants to anyone, and searches the full list', async () => {
+    const { user, router } = renderApp('/', api);
+    const section = await screen.findByRole('region', { name: 'Restaurants on Menuza' });
+    expect(await within(section).findByRole('link', { name: 'View menu of Marina Spice Kitchen' })).toHaveAttribute('href', '/m/marina-spice');
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(3);
+    await user.type(within(section).getByRole('searchbox'), 'coffee{Enter}');
+    expect(await screen.findByText('1 restaurant')).toBeVisible();
+    expect(router.state.location.pathname + router.state.location.search).toBe('/explore?q=coffee');
+  });
+
+  it('shows six at most, open ones first, with a way to the rest', async () => {
+    const [sample] = await api.directory.list();
+    if (!sample) throw new Error('No sample restaurant');
+    const always = Array.from({ length: 7 }, () => [{ open: '00:00', close: '23:59' }]);
+    const rows = Array.from({ length: 8 }, (_, index) => ({ ...sample, slug: `r-${index}`, name: `R${index}`, openingHours: index === 7 ? always : always.map(() => []) }));
+    vi.spyOn(api.directory, 'list').mockResolvedValue(rows);
+    renderApp('/', api);
+    expect(await screen.findByRole('link', { name: 'See all 8 restaurants' })).toHaveAttribute('href', '/explore');
+    expect(screen.getAllByRole('heading', { level: 3, name: /^R\d$/ }).map((heading) => heading.textContent)).toEqual(['R7', 'R0', 'R1', 'R2', 'R3', 'R4']);
+  });
+
+  it('goes on without the section when nobody is listed or the list fails', async () => {
+    for (const answer of [() => Promise.resolve([]), () => Promise.reject(new ApiError('network', 'offline'))]) {
+      const list = vi.spyOn(api.directory, 'list').mockImplementation(answer);
+      const { unmount } = renderApp('/', api);
+      expect(await screen.findByRole('heading', { level: 1, name: /Your menu on every/ })).toBeVisible();
+      expect(list).toHaveBeenCalled();
+      await waitFor(() => expect(screen.queryByRole('region', { name: 'Restaurants on Menuza' })).not.toBeInTheDocument());
+      unmount();
+    }
+  });
+});
+
 describe('the owner’s switch', () => {
   beforeEach(() => signIn(api));
 
@@ -115,7 +149,7 @@ describe('the owner’s switch', () => {
     const { user } = renderApp('/dashboard/settings', api);
     const toggle = await screen.findByRole('switch', { name: 'Show my restaurant' });
     expect(toggle).not.toBeChecked();
-    expect(screen.getByText(/The list shows your name, description, address, hours and pictures/)).toBeVisible();
+    expect(screen.getByText(/also on Menuza’s home page, shows your name, description, address, hours and pictures/)).toBeVisible();
     await user.click(toggle);
     expect(await screen.findByText('Your restaurant is in the public list.')).toBeVisible();
     expect(toggle).toBeChecked();

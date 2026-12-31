@@ -1,4 +1,14 @@
 /* The public restaurant list. */
+.home-restaurants .dir-tools { margin-block: 24px 20px; }
+/* On the home page the restaurants come into the first screen: what is above them takes less room. */
+.site-part.home-restaurants { padding-block: 36px 0; }
+.site:has(.home-restaurants) .hero-grid { padding-block: 12px 36px; }
+.site:has(.home-restaurants) .hero-table > img { min-height: 480px; }
+@media (max-width: 800px) {
+  .site:has(.home-restaurants) .hero-table { display: none; }
+  .site:has(.home-restaurants) .hero-grid { padding-block: 8px 28px; }
+}
+.home-all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; font-weight: 600; }
 .dir { min-height: 100dvh; display: flex; flex-direction: column; }
 .dir-top { padding: 0 max(20px, (100% - 1120px) / 2) 64px; background: var(--deep); color: #efe3d2; }
 .dir-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 16px; }
@@ -33,7 +43,7 @@
 .dir-logo { position: absolute; bottom: -24px; left: 20px; display: grid; place-items: center; width: 60px; height: 60px; overflow: hidden; border: 3px solid var(--surface); border-radius: 18px; background: var(--card); color: #fff; font: 400 1.625rem/1 var(--serif); }
 .dir-logo-photo { width: 100%; height: 100%; object-fit: cover; }
 .dir-text { flex: 1; display: grid; align-content: start; gap: 8px; padding: 34px 20px 0; }
-.dir-text h2 { font-size: 1.4375rem; }
+.dir-text h2, .dir-text h3 { font-size: 1.4375rem; }
 .dir-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 20px 20px; }
 .dir-links .btn { flex: 1 1 130px; }
 .dir-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; width: min(1120px, 100% - 40px); margin-inline: auto; padding-block: 16px; border-top: 1px solid var(--line); color: var(--ink-soft); }

@@ -29,7 +29,7 @@ See every restaurant with its owner, state and last 30 days of use; see who sign
 
 Scan, see the right restaurant, switch language, browse, search, filter to veg, read a dish, build an order, and send it as a WhatsApp message. No account and no app.
 
-Without a QR code: look through the restaurants at `/explore`, in English or Tamil, search by name or area, and show only those open now or offering catering.
+Without a QR code or an account: see up to six listed restaurants on the home page, open ones first, and all of them at `/explore`, in English or Tamil, search by name or area, and show only those open now or offering catering.
 
 Where catering is offered: enter the number of members (required), and if known the occasion, date and meal; choose dishes onto a banana leaf or from a plain list; see each dish times the members, the price per person and an approximate total; share the leaf with the family by link, who can change it; and send it as an enquiry on WhatsApp.
 

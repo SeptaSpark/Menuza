@@ -6,6 +6,7 @@ import { DemoBanner } from '../components/DemoBanner';
 import { QrCard } from '../components/qr/QrCard';
 import { SamplePhone } from '../components/SamplePhone';
 import { TryIt } from '../components/TryIt';
+import { HomeRestaurants } from '../directory/HomeRestaurants';
 import dosa from '../gallery/photos/ghee-roast.webp?url&no-inline';
 import idli from '../gallery/photos/idli.webp?url&no-inline';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -36,7 +37,8 @@ export default function LandingPage() {
       <div className="hero">
         <header className="site-top">
           <Brand light />
-          <nav aria-label="Account">
+          <nav aria-label="Main">
+            <Link to="/explore">Restaurants</Link>
             {user ? <Link to="/dashboard">Dashboard</Link> : <Link to="/login">Sign in</Link>}
           </nav>
         </header>
@@ -57,6 +59,7 @@ export default function LandingPage() {
         </div>
       </div>
       <main>
+        <HomeRestaurants />
         <section className="site-part try-part" aria-labelledby="try-title">
           <div className="part-head">
             <h2 id="try-title">Change it once. Every table sees it.</h2>

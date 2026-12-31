@@ -10,7 +10,7 @@ import { cateringPath, menuPath } from '../utils/links';
 import { localized, localizedLang } from '../utils/localized';
 import type { DirectoryStrings } from './strings';
 
-export function DirectoryCard({ entry, language, t, now }: { entry: DirectoryEntry; language: Language; t: DirectoryStrings; now: Date }) {
+export function DirectoryCard({ entry, language, t, now, heading: Heading = 'h2' }: { entry: DirectoryEntry; language: Language; t: DirectoryStrings; now: Date; heading?: 'h2' | 'h3' }) {
   const { name, slug, openingHours, catering } = entry;
   const colour = entry.brandColor ? menuColours(entry.brandColor).theme : THEME_COLOURS[entry.theme];
   const description = localized(language, entry.description, entry.descriptionTa);
@@ -23,7 +23,7 @@ export function DirectoryCard({ entry, language, t, now }: { entry: DirectoryEnt
         <span className="dir-logo"><MenuImage path={entry.logoPath} width={60} height={60} className="dir-logo-photo" fallback={<span aria-hidden="true">{[...name][0]}</span>} /></span>
       </div>
       <div className="dir-text">
-        <h2 lang="en">{name}</h2>
+        <Heading lang="en">{name}</Heading>
         {/* Without any hours the owner has not filled them in, so nothing is claimed. */}
         {openingHours.some((day) => day.length) && <p><span className={`badge ${open ? '' : 'badge-off'}`}>{open ? openNow : todayRanges(openingHours, now).length ? closedNow : closedToday}</span></p>}
         {description && <p lang={localizedLang(language, entry.descriptionTa)}>{description}</p>}

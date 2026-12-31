@@ -5,6 +5,10 @@
 - **One restaurant per account**, and one person per restaurant. There are no staff logins.
 - **The owner dashboard is in English.** The customer menu is in English and Tamil.
 - **Administrators can see and pause restaurants, not edit or delete them.** Use the Supabase dashboard for that. An administrator who also owns a restaurant opens `/admin` by typing the address.
+- **Restaurants that were already published are listed too** once the new migration is applied. Tell their owners first; the switch is in Settings.
+- **The restaurant list has no pages.** It loads every listed restaurant at once, which suits a pilot. It searches the name and address as typed, so a Tamil word does not find an address in English letters.
+- **Nobody is notified about a ticket.** The team sees a number beside Tickets in `/admin`, and the owner sees the reply on the Support page. No email is sent.
+- **A ticket has one message and one reply,** and an owner can have five unfinished ones. Nobody can change a ticket's text after sending it.
 - **One combo price, no choices.** A combo cannot offer "any juice". It is hidden while one of its dishes is deleted or in a hidden category.
 - **A catering quotation is dishes times members.** Every member gets every dish once. There is no hall, transport or staff charge, no discount for large numbers and no tax; the caterer adds these when confirming.
 - **Both menus share the categories and their order.** A category appears on a menu only when it has dishes there. A dish in a hidden category is on neither menu.
@@ -30,6 +34,7 @@
 5. Menus by time of day, such as breakfast until 11.
 6. Copying a menu from a spreadsheet.
 7. Several branches per owner.
-8. Catering: several meals in one enquiry, and prices that fall with the number of members.
+8. Emails for new tickets and replies.
+9. Catering: several meals in one enquiry, and prices that fall with the number of members.
 
 Payments, POS, kitchen screens and the WhatsApp Business API stay out until restaurants ask for them.

@@ -14,7 +14,7 @@ Between **[your name or business, address]** ("we") and **[restaurant, owner's n
 
 **Orders.** Menuza prepares a WhatsApp message. It does not confirm orders, take payment or deliver, and it cannot see whether a message was sent.
 
-**Data.** Your menu, address, phone and WhatsApp number are public once you publish. Your name and email are used only to run your account. We do not collect customers' names or numbers, and we do not sell data. The menu data is yours.
+**Data.** Your menu, address, phone and WhatsApp number are public once you publish. Your restaurant then also appears in our public restaurant list, without its phone numbers, unless you switch that off in Settings. Your name and email are used only to run your account. We do not collect customers' names or numbers, and we do not sell data. The menu data is yours.
 
 **Pausing.** We may pause your menu if [payment is more than __ days late / it is misused], after telling you. Nothing is deleted.
 

@@ -43,6 +43,8 @@ Turn on two-step sign-in for every one of these. Keep the database password and 
    - [ ] Send an order to your own WhatsApp. The table, dishes and total are right
    - [ ] Mark a dish sold out, and see it change on the other phone
    - [ ] Sign up as a second restaurant. Nothing of the first is visible
+   - [ ] Find the restaurant at `/explore`, then switch it off in Settings and see it leave the list
+   - [ ] Raise a ticket as an owner, answer it in `/admin/tickets`, and read the reply as the owner
    - [ ] Press the Android Back button with a dish or the order open
 5. Set up two monitors, checking every 5 minutes, that alert your phone or email:
 
@@ -68,7 +70,8 @@ One visit, about an hour:
 4. Send a test order. Make sure the phone that receives it is one the staff watch.
 5. Print codes for a few tables, not all. Put them up and scan each one.
 6. Teach three things only: change a price, mark a dish sold out, reply to an order.
-7. Press **Settings > Download backup** together, so that the owner has a copy from the first day.
+7. Tell the owner that a published restaurant is in the public list at `/explore`, and ask whether they want that. The switch is in **Settings > Public restaurant list**.
+8. Press **Settings > Download backup** together, so that the owner has a copy from the first day.
 
 ## 5. During the pilot
 
@@ -82,6 +85,8 @@ One visit, about an hour:
 | What staff or customers complained about | What to fix next |
 
 The administrator area at `/admin` shows opens and taps of the last 30 days for every restaurant. For more, ask to see the Analytics page on the owner's phone. Do not open their account. To print stickers for a restaurant, open `/admin/stickers`.
+
+Open `/admin/tickets` every day. Owners ask for help there, and no email tells you about it. For anything urgent during service they should still call.
 
 **Collecting payment by hand:** agree the amount and date in writing, use your business UPI or bank transfer, and give a receipt. Ask an accountant about invoices and GST before the first payment. Charging even a small amount teaches more than a free trial: people are polite about free things.
 

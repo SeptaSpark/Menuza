@@ -18,14 +18,18 @@
 9. Use a ready-made menu template that the Menuza team has given them: a design for their kind of shop, and dish names in both languages to start from. A dish is added only when the owner types its price.
 10. Offer catering for functions, as a separate menu beside the restaurant menu or as the only business: dishes on either menu or both, a price for each menu, ready-made packages at one price per person, a smallest number of members and days of notice.
 11. See menu opens, most viewed dishes, language choice, table activity and WhatsApp taps.
+12. Appear in the public restaurant list, or switch that off in Settings.
+13. Ask the Menuza team for help with a ticket, and read its state and the reply.
 
 ## What the Menuza team can do
 
-See every restaurant with its owner, state and last 30 days of use; see who signed up without adding a restaurant; pause a menu and switch it on again; choose which of the 50 menu templates each restaurant may use. A new restaurant has none until the team gives it some. Taking away a template in use puts that menu back to the plain design and keeps its dishes.
+See every restaurant with its owner, state and last 30 days of use; see who signed up without adding a restaurant; pause a menu and switch it on again; choose which of the 50 menu templates each restaurant may use. A new restaurant has none until the team gives it some. Answer support tickets: see the owner's contact details, set the status, write one reply. Taking away a template in use puts that menu back to the plain design and keeps its dishes.
 
 ## What a customer can do
 
 Scan, see the right restaurant, switch language, browse, search, filter to veg, read a dish, build an order, and send it as a WhatsApp message. No account and no app.
+
+Without a QR code: look through the restaurants at `/explore`, in English or Tamil, search by name or area, and show only those open now or offering catering.
 
 Where catering is offered: enter the number of members (required), and if known the occasion, date and meal; choose dishes onto a banana leaf or from a plain list; see each dish times the members, the price per person and an approximate total; share the leaf with the family by link, who can change it; and send it as an enquiry on WhatsApp.
 
@@ -43,8 +47,12 @@ Where catering is offered: enter the number of members (required), and if known 
 - A package is shown only while every dish in it is on the catering menu. Its dishes are not charged again; dishes added to it are. A customer who takes a package apart pays the price of each dish.
 - "Sold out" is about today, so it does not take a dish out of catering beside a normal menu. For a business that only caters, a dish that is switched off is not offered.
 - A shared leaf holds dishes, members, date, meal and occasion. It holds no price and no note, so nobody can pass on a changed price, a name or a phone number.
+- A published restaurant is in the public list unless its owner switched that off. The owner is told so where they publish. The order is by name; nobody can buy a better place.
+- "Open now" follows the hours the owner typed, in Indian time. A restaurant without hours shows no such mark.
 - Demo data and real data never share a store.
 
 ## Not in version 1
+
+For the restaurant list: ratings, maps, distance and location. For tickets: conversations, attachments, and emails about a reply.
 
 POS, kitchen displays, delivery, payments, WhatsApp Business API, payroll, inventory, subscription billing, recommendations, several branches per owner, uploaded HTML templates, automatic translation. For catering: several meals in one enquiry, advances, GST quotations, ready-made sets, staff and stock.

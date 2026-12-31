@@ -56,6 +56,15 @@ This document outlines the next two planned enhancements for **Menuza Lite**, de
 
 ---
 
-## 3. Open Design Decisions (Before Implementation)
+## 3. Design Decisions
+
+**Built on 31 December 2026** with these answers, which can still be changed:
+
+1. **Directory listing:** published restaurants are listed by default. The owner has a switch in Settings (`businesses.listed`), and the database enforces it.
+2. **Tickets:** one message, a status and one team reply.
+
+Differences from the plan above: the directory function also checks `listed`; the service call is `directory.list()`; and a restaurant can have at most five unfinished tickets.
+
+The questions were:
 1. **Directory Listing:** Should all published businesses appear in `/explore` automatically, or should owners have an opt-in/opt-out toggle in Settings?
 2. **Ticket Threading:** Start v1 with a single **Status + Admin Reply** workflow (`Open → In Progress → Resolved`), or build full multi-message conversation threads?

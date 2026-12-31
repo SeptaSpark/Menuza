@@ -40,7 +40,7 @@ export function PublishPanel() {
       <div>
         <h2>{business.suspended ? 'Your menu is paused' : published ? 'Your menu is published' : 'Your menu is a draft'}</h2>
         <p className="muted">{business.suspended ? 'Menuza has paused this menu, so customers cannot see it for now.' : published ? 'Anyone with your link or QR code can see it.' : 'Only you can see it. Publish it so that customers can open it with your QR code.'}</p>
-        {!published && business.listed && <p className="muted">Publishing also puts your restaurant in Menuza’s public restaurant list. To stay out of it, turn off “Show my restaurant” below.</p>}
+        {!published && business.listed && <p className="muted">Publishing also puts your restaurant in Menuza’s public restaurant list. To leave it out, turn off “Show my restaurant” below.</p>}
       </div>
       {published ? <Button onClick={() => setAsking('unpublish')}>Unpublish menu</Button> : <Button variant="primary" busy={busy} onClick={() => void publish()}>Publish menu</Button>}
       {asking === 'unpublish' && (

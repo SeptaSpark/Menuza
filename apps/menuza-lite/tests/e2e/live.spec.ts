@@ -726,9 +726,13 @@ test('a restaurant is in the public list only while it is published, not paused 
   await seen(0);
   await signIn(page, email);
   await page.goto('/dashboard/settings');
-  await expect(page.getByText(/Publishing also puts your restaurant in Menuza’s public restaurant list/)).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Show my restaurant' })).not.toBeChecked();
   await page.getByRole('button', { name: 'Publish menu' }).click();
   await expect(page.getByText('Your menu is published.')).toBeVisible();
+  // Publishing alone does not list it: that is the owner's own choice.
+  await seen(0);
+  await page.getByRole('switch', { name: 'Show my restaurant' }).click();
+  await expect(page.getByText('Your restaurant is in the public list.')).toBeVisible();
   await seen(1);
   await guest.getByRole('link', { name: `View menu of ${name}` }).click();
   await expect(guest).toHaveURL(new RegExp(`/m/${business.slug}$`));
@@ -756,7 +760,7 @@ test('a restaurant is in the public list only while it is published, not paused 
 });
 
 test('the public list says so when the database cannot be reached, and recovers', async ({ page }) => {
-  await seedOwner({ name: 'Always Listed' });
+  await seedOwner({ name: 'Always Listed', listed: true });
   await page.route('**/rpc/get_public_directory', (route) => route.abort());
   await page.goto('/explore');
   await expect(page.getByRole('heading', { name: 'The list did not load' })).toBeVisible();

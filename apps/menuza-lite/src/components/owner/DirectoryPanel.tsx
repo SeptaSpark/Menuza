@@ -31,7 +31,7 @@ export function DirectoryPanel() {
       <div>
         <h2 id="directory-title">Public restaurant list</h2>
         <p className="muted">
-          {!business.listed ? 'People cannot find your restaurant in the list. Your QR codes and your link work as before.'
+          {!business.listed ? 'Your restaurant is not in the list. Switch it on so that people can find you without your QR code. The list shows your name, description, address, hours and pictures.'
             : live ? 'Anyone can find your restaurant, its address and its hours in the list.' : 'Your restaurant joins the list when customers can see your menu.'}
           {' '}<Link to="/explore" target="_blank" rel="noopener">See the list</Link>
         </p>

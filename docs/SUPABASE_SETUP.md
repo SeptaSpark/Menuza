@@ -20,7 +20,7 @@ If `link` asks for a config file, run `npx supabase init` first and keep the exi
 
 **Or in the browser:** open **SQL Editor** and run each file in `supabase/migrations` in name order. Run each one once.
 
-**Updating a project that is already in use:** apply only the new files. `20261231090000_directory_and_support.sql` puts every published restaurant in the public list at `/explore`. Tell the owners first. Apply it before you publish the new version of the site.
+**Updating a project that is already in use:** apply only the new files. `20261231090000_directory_and_support.sql` adds the public list at `/explore`, which stays empty until owners join it in Settings. Apply it before you publish the new version of the site.
 
 The fourth file creates the public `menu-images` bucket (3 MB limit; WebP, JPEG and PNG only) and its access rules. There is nothing to click in Storage.
 
@@ -84,7 +84,7 @@ The anon key is meant to be public. The `service_role` or `sb_secret_` key bypas
 2. Open its menu in a private window. It should say the menu is not available, because it is a draft.
 3. Publish in Settings and reload. The dish appears.
 4. Sign up with a second email. Nothing of the first restaurant must be visible in the dashboard, and `/admin` must send you to setup.
-   The published one is in the list at `/explore`. Switch off **Settings > Show my restaurant**: it leaves the list, and its menu still opens.
+   The published one is not in the list at `/explore`. Turn on **Settings > Show my restaurant**: it appears. Turn it off: it leaves, and its menu still opens.
 5. In the SQL Editor, this must return no rows:
 
 ```sql

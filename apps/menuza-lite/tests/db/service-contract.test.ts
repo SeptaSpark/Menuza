@@ -236,6 +236,9 @@ describe.each([
 
     // Directory
     const listed = async () => (await customer.directory.list()).filter((row) => ['arun-test', 'meena-test'].includes(row.slug));
+    expect(await arun.business.getMine()).toMatchObject({ status: 'published', listed: false });
+    expect(await listed()).toEqual([]); // publishing alone lists nobody
+    await arun.business.update(mess.id, { listed: true });
     const [entry, ...others] = await listed();
     expect(others).toEqual([]); // the other one is a draft
     expect(entry).toMatchObject({ slug: 'arun-test', name: 'Test Mess', address: '1 Main Road, Chennai', openingHours: business('x').openingHours, theme: 'burgundy', catering: 'off' });

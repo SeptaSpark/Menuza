@@ -149,7 +149,7 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
           const user = requireUser();
           if (mine(db)) throw new ApiError('conflict', 'This account already has a restaurant.');
           requireFreeSlug(db, input.slug, user.id);
-          const business = { listed: true, ...input, id: crypto.randomUUID(), ownerId: user.id, suspended: false, allowedTemplates: [], createdAt: new Date(now()).toISOString() };
+          const business = { listed: false, ...input, id: crypto.randomUUID(), ownerId: user.id, suspended: false, allowedTemplates: [], createdAt: new Date(now()).toISOString() };
           db.businesses.push(business);
           return business;
         }),

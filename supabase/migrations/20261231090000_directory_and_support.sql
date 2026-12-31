@@ -2,9 +2,9 @@
 
 -- 1. Directory
 
--- Whether a published restaurant also appears in the directory at /explore. The owner decides.
--- To make the directory opt-in for new restaurants, change this default to false.
-alter table public.businesses add column listed boolean not null default true;
+-- Whether a published restaurant also appears in the directory at /explore. Only the owner's own choice puts it
+-- there: new and existing restaurants start outside it.
+alter table public.businesses add column listed boolean not null default false;
 grant insert (listed), update (listed) on public.businesses to authenticated;
 
 -- What anyone may see of the restaurants that are open to the public. Definer rights because anon has no

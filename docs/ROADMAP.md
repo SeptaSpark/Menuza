@@ -5,7 +5,7 @@
 - **One restaurant per account**, and one person per restaurant. There are no staff logins.
 - **The owner dashboard is in English.** The customer menu is in English and Tamil.
 - **Administrators can see and pause restaurants, not edit or delete them.** Use the Supabase dashboard for that. An administrator who also owns a restaurant opens `/admin` by typing the address.
-- **Restaurants that were already published are listed too** once the new migration is applied. Tell their owners first; the switch is in Settings.
+- **The restaurant list starts empty.** Each owner joins it in Settings, so ask the pilot restaurants before you show the list to customers.
 - **The restaurant list has no pages.** It loads every listed restaurant at once, which suits a pilot. It searches the name and address as typed, so a Tamil word does not find an address in English letters.
 - **Nobody is notified about a ticket.** The team sees a number beside Tickets in `/admin`, and the owner sees the reply on the Support page. No email is sent.
 - **A ticket has one message and one reply,** and an owner can have five unfinished ones. Nobody can change a ticket's text after sending it.

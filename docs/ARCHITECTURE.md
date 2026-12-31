@@ -29,7 +29,7 @@ There is no custom server. PostgreSQL enforces every permission, so a modified b
 | A printed menu card is read in the browser, by Tesseract files served from the site itself | Free, reads English and Tamil, and the picture never leaves the owner's device. It costs a first download of about 8 MB, only on the scan page. |
 | Every doubtful name or price from a scan is marked, and dishes are added only after the owner settles the marks | A wrong price costs the restaurant money. Prices are read twice, the second time as digits only, and a difference is a mark. |
 | The restaurant list at `/explore` is one function that returns every listed restaurant, and the page searches in it | Simple and quick for a pilot. With several hundred restaurants it needs pages and a search in the database. |
-| Being listed is a column on the restaurant, on by default, checked in the same function | The owner's switch works whatever the page does. Changing the default to off is one `alter table` line, given in the migration. |
+| Being listed is a column on the restaurant, off by default, checked in the same function | A restaurant is listed only when its owner chooses it, and the switch works whatever the page does. |
 | A support ticket holds one message, a status and one reply | Enough for a pilot, and easy to follow. A conversation would need a second table. |
 | Images are resized to WebP in the browser before upload | Small files on mobile data; re-encoding also drops location metadata. |
 

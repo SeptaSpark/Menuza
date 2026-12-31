@@ -110,6 +110,17 @@ describe('the owner’s switch', () => {
     await waitFor(async () => expect((await api.directory.list()).map(({ slug }) => slug)).toContain('marina-spice'));
   });
 
+  it('says what the list shows before the owner joins it', async () => {
+    await api.business.update(MARINA, { listed: false });
+    const { user } = renderApp('/dashboard/settings', api);
+    const toggle = await screen.findByRole('switch', { name: 'Show my restaurant' });
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByText(/The list shows your name, description, address, hours and pictures/)).toBeVisible();
+    await user.click(toggle);
+    expect(await screen.findByText('Your restaurant is in the public list.')).toBeVisible();
+    expect(toggle).toBeChecked();
+  });
+
   it('stays where it was when saving fails', async () => {
     vi.spyOn(api.business, 'update').mockRejectedValueOnce(new ApiError('network', 'Could not reach Menuza.'));
     const { user } = renderApp('/dashboard/settings', api);

@@ -31,7 +31,9 @@ describe('directory', () => {
   const directory = async (user: string | null = null) => (await query(user, 'select get_public_directory() as r'))[0]?.r as Entry[];
   const slugs = async (user: string | null = null) => (await directory(user)).map((entry) => entry.slug);
 
-  it('lists a published restaurant by default, with public fields only', async () => {
+  it('lists a published restaurant only once its owner chooses it, with public fields only', async () => {
+    expect(await directory()).toEqual([]);
+    await query(ARUN, 'update businesses set listed = true');
     const [entry, ...others] = await directory();
     expect(others).toEqual([]);
     expect(Object.keys(entry ?? {}).sort()).toEqual(['address', 'brand_color', 'catering', 'cover_path', 'description', 'description_ta', 'logo_path', 'name', 'opening_hours', 'slug', 'theme']);
@@ -39,6 +41,7 @@ describe('directory', () => {
   });
 
   it('never lists a draft, not even to its owner', async () => {
+    await query(MEENA, 'update businesses set listed = true');
     expect(await slugs(MEENA)).toEqual(['arun-mess']);
     await query(MEENA, `update businesses set status = 'published'`);
     expect(await slugs()).toEqual(['arun-mess', 'meena-cafe']);

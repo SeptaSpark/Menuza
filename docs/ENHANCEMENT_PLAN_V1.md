@@ -60,7 +60,7 @@ This document outlines the next two planned enhancements for **Menuza Lite**, de
 
 **Built on 31 December 2026** with these answers, which can still be changed:
 
-1. **Directory listing:** published restaurants are listed by default. The owner has a switch in Settings (`businesses.listed`), and the database enforces it.
+1. **Directory listing:** opt-in. A published restaurant is listed only after its owner turns on the switch in Settings (`businesses.listed`), and the database enforces it.
 2. **Tickets:** one message, a status and one team reply.
 
 Differences from the plan above: the directory function also checks `listed`; the service call is `directory.list()`; and a restaurant can have at most five unfinished tickets.

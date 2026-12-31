@@ -41,7 +41,7 @@ export interface PublicBusiness {
     `allowedTemplates`: the menu templates the Menuza team lets it use.
     `listed`: whether it appears in the directory while published. */
 export type Business = PublicBusiness & { ownerId: string; suspended: boolean; allowedTemplates: string[]; listed: boolean; createdAt: string };
-/** Without `listed`, a new restaurant gets the default of the database: listed. */
+/** Without `listed`, a new restaurant gets the default of the database: not listed. */
 export type BusinessInput = Omit<PublicBusiness, 'id'> & { listed?: boolean };
 
 /** One restaurant in the public directory. Never holds a phone number or anything about the owner. */

@@ -296,10 +296,11 @@ describe('overview', () => {
 
   it('starts a new menu from suggested categories', async () => {
     await signUp();
-    await api.business.create({
+    const place = await api.business.create({
       slug: 'new-place', name: 'New Place', description: '', descriptionTa: '', address: 'Adyar', phone: '044 24420000', whatsapp: '919840012345',
       openingHours: [[], [], [], [], [], [], []], logoPath: null, coverPath: null, defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '', status: 'draft', ...NO_CATERING,
     });
+    expect(place.listed).toBe(false); // the public list is the owner’s own choice
     const { user } = renderApp('/dashboard/menu?add=1', api);
     await user.click(await screen.findByRole('link', { name: 'Add a category' }));
     await user.click(await screen.findByRole('button', { name: /Tiffin/ }));

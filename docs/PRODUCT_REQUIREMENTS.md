@@ -18,7 +18,7 @@
 9. Use a ready-made menu template that the Menuza team has given them: a design for their kind of shop, and dish names in both languages to start from. A dish is added only when the owner types its price.
 10. Offer catering for functions, as a separate menu beside the restaurant menu or as the only business: dishes on either menu or both, a price for each menu, ready-made packages at one price per person, a smallest number of members and days of notice.
 11. See menu opens, most viewed dishes, language choice, table activity and WhatsApp taps.
-12. Appear in the public restaurant list, or switch that off in Settings.
+12. Join the public restaurant list in Settings, and leave it again.
 13. Ask the Menuza team for help with a ticket, and read its state and the reply.
 
 ## What the Menuza team can do

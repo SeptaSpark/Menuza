@@ -113,6 +113,7 @@ const en = {
   enjoyed: 'Enjoyed your meal?',
   review: 'Review us on Google',
   menuBy: 'Menu by',
+  restaurants: 'Restaurants',
   privacy: 'Privacy',
 };
 
@@ -223,6 +224,7 @@ const ta: Strings = {
   enjoyed: 'உணவு பிடித்திருந்ததா?',
   review: 'Google-இல் கருத்து சொல்லுங்கள்',
   menuBy: 'மெனு வழங்குவது',
+  restaurants: 'உணவகங்கள்',
   privacy: 'தனியுரிமை',
 };
 

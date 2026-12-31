@@ -134,6 +134,7 @@ export function MenuView({ menu: all, tableCode, opened, fetchMenu, onMenu }: Pr
   const colophon = (
     <>
       <span>{t.menuBy} <Link to="/" lang="en" target={isFramed() ? '_blank' : undefined}>Menuza</Link></span>
+      <Link to="/explore" target={isFramed() ? '_blank' : undefined}>{t.restaurants}</Link>
       <Link to="/privacy" target={isFramed() ? '_blank' : undefined}>{t.privacy}</Link>
     </>
   );

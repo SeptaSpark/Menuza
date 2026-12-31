@@ -5,6 +5,7 @@ import { ConfirmDialog } from '../components/Dialog';
 import { BackupPanel } from '../components/owner/BackupPanel';
 import { toBusinessDraft } from '../components/owner/businessDraft';
 import { BusinessForm, type BusinessImages } from '../components/owner/BusinessForm';
+import { DirectoryPanel } from '../components/owner/DirectoryPanel';
 import { PublishPanel } from '../components/owner/PublishPanel';
 import { saveWithImages } from '../components/owner/saveWithImages';
 import { publicOrigin } from '../config';
@@ -44,6 +45,7 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       <PublishPanel />
+      <DirectoryPanel />
       <section className="card publish-panel">
         <div>
           <h2>Menu templates</h2>
@@ -53,6 +55,13 @@ export default function SettingsPage() {
       </section>
       <BusinessForm initial={toBusinessDraft(business)} logoPath={business.logoPath} coverPath={business.coverPath} submitLabel="Save settings" onSubmit={save} />
       <BackupPanel />
+      <section className="card publish-panel">
+        <div>
+          <h2>Help from Menuza</h2>
+          <p className="muted">Ask the team a question, and read the answers to earlier ones.</p>
+        </div>
+        <LinkButton to="/dashboard/support">Open support</LinkButton>
+      </section>
       {slugQuestion && (
         <ConfirmDialog
           title="Change your menu web address?" confirmLabel="Change address"

@@ -693,3 +693,136 @@ test('a restaurant adds catering, and a family shares a leaf and sends it', asyn
   expect(text).toContain('Note: Secret hall');
   expect(blocked).toEqual([]);
 });
+
+/** A new member of the team, signed in with a code from the phone. */
+async function signInAsTeam(page: Page) {
+  const email = `admin-${unique('team')}@example.com`;
+  await page.goto('/signup');
+  await page.getByLabel('Your name').fill('Team');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('button', { name: 'Create account' })).toBeHidden();
+  await page.goto('/admin');
+  await page.getByRole('button', { name: 'I have the app' }).click();
+  await page.getByLabel('6-digit code').fill(totp(((await page.locator('.second-step-key').textContent()) ?? '').replaceAll(' ', '')));
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByLabel('Search restaurants')).toBeVisible();
+}
+
+test('a restaurant is in the public list only while it is published, not paused and switched on', async ({ page, browser, baseURL }) => {
+  test.setTimeout(90_000);
+  const name = `Listed ${unique('mess')}`;
+  const { email, business } = await seedOwner({ name, status: 'draft' });
+  const visitor = await browser.newContext({ baseURL });
+  const guest = await visitor.newPage();
+  const blocked = await enforceHeaders(guest);
+  const seen = async (count: number) => {
+    // Nothing is listed when every other test has only drafts, and then there is no search box either.
+    await guest.goto(`/explore?q=${encodeURIComponent(name)}`);
+    await expect(guest.getByText(/^(1 restaurant|0 restaurants|No restaurants here yet)$/).first()).toBeVisible();
+    await expect(guest.getByRole('heading', { level: 2, name })).toHaveCount(count);
+  };
+  await seen(0);
+  await signIn(page, email);
+  await page.goto('/dashboard/settings');
+  await expect(page.getByText(/Publishing also puts your restaurant in Menuza’s public restaurant list/)).toBeVisible();
+  await page.getByRole('button', { name: 'Publish menu' }).click();
+  await expect(page.getByText('Your menu is published.')).toBeVisible();
+  await seen(1);
+  await guest.getByRole('link', { name: `View menu of ${name}` }).click();
+  await expect(guest).toHaveURL(new RegExp(`/m/${business.slug}$`));
+
+  await page.getByRole('switch', { name: 'Show my restaurant' }).click();
+  await expect(page.getByText('Your restaurant is not in the public list any more.')).toBeVisible();
+  await seen(0);
+  // The switch is about the list only: printed codes still work.
+  await guest.goto(`/m/${business.slug}`);
+  await expect(guest.getByRole('button', { name: 'Open the menu' })).toBeVisible();
+  await page.getByRole('switch', { name: 'Show my restaurant' }).click();
+  await expect(page.getByText('Your restaurant is in the public list.')).toBeVisible();
+  await seen(1);
+
+  const team = await browser.newContext({ baseURL });
+  const admin = await team.newPage();
+  await signInAsTeam(admin);
+  await admin.getByLabel('Search restaurants').fill(email);
+  await admin.getByRole('button', { name: `Pause ${name}` }).click();
+  await admin.getByRole('button', { name: 'Pause menu' }).click();
+  await expect(admin.getByRole('button', { name: `Switch on ${name}` })).toBeVisible();
+  await seen(0);
+  expect(blocked).toEqual([]);
+  await Promise.all([visitor.close(), team.close()]);
+});
+
+test('the public list says so when the database cannot be reached, and recovers', async ({ page }) => {
+  await seedOwner({ name: 'Always Listed' });
+  await page.route('**/rpc/get_public_directory', (route) => route.abort());
+  await page.goto('/explore');
+  await expect(page.getByRole('heading', { name: 'The list did not load' })).toBeVisible();
+  await page.unroute('**/rpc/get_public_directory');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Always Listed' }).first()).toBeVisible();
+});
+
+test('an owner’s ticket reaches the team, is answered, and stays closed to other owners', async ({ page, browser, baseURL }) => {
+  test.setTimeout(90_000);
+  const [arun, meena] = await Promise.all([seedOwner({ name: 'Arun Mess' }), seedOwner({ name: 'Meena Cafe' })]);
+  const subject = `Sticker ${unique('fault')}`;
+  const blocked = await enforceHeaders(page);
+  await signIn(page, arun.email);
+  await page.getByRole('link', { name: 'Support' }).click();
+  await expect(page.getByText('No tickets yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Raise a ticket' }).click();
+  await page.getByLabel('Subject').fill(subject);
+  await page.getByLabel('What is it about?').selectOption('QR stickers');
+  await page.getByLabel('Message').fill('மேஜை 4: the sticker opens nothing.');
+  // The connection fails once; the form keeps its words.
+  await page.route('**/rest/v1/support_tickets*', (route) => route.abort(), { times: 1 });
+  await page.getByRole('button', { name: 'Send ticket' }).click();
+  await expect(page.getByText(/Could not reach Menuza/)).toBeVisible();
+  await page.getByRole('button', { name: 'Send ticket' }).click();
+  await expect(page.getByText('Your ticket is sent.')).toBeVisible();
+  const [ticket] = await arun.api.support.list(arun.business.id);
+  expect(ticket).toMatchObject({ subject, category: 'qr', status: 'open' });
+
+  // Straight to the database with each owner's own session, past every screen.
+  const tryAll = (id: string) => page.evaluate(async ({ url, key, id }) => {
+    const stored = Object.keys(localStorage).find((name) => name.includes('auth-token'));
+    const { access_token } = JSON.parse(localStorage.getItem(stored ?? '') ?? '{}') as { access_token: string };
+    const call = async (path: string, method: string, body?: object) => {
+      const response = await fetch(`${url}/rest/v1/${path}`, { method, headers: { apikey: key, authorization: `Bearer ${access_token}`, 'content-type': 'application/json', prefer: 'return=representation' }, ...(body && { body: JSON.stringify(body) }) });
+      return { ok: response.ok, body: (await response.json()) as unknown };
+    };
+    return {
+      read: await call(`support_tickets?id=eq.${id}&select=*`, 'GET'),
+      resolve: await call(`support_tickets?id=eq.${id}`, 'PATCH', { status: 'resolved' }),
+      answer: await call('rpc/admin_update_ticket', 'POST', { p_ticket_id: id, p_status: 'resolved' }),
+    };
+  }, { url: DATABASE_URL, key: TEST_ANON_KEY, id });
+  const own = await tryAll(ticket?.id ?? '');
+  expect([(own.read.body as unknown[]).length, own.resolve.ok, own.answer.ok]).toEqual([1, false, false]);
+
+  const team = await browser.newContext({ baseURL });
+  const admin = await team.newPage();
+  await signInAsTeam(admin);
+  await admin.getByRole('link', { name: /^Tickets/ }).click();
+  await admin.getByRole('button', { name: `Open ticket: ${subject}` }).click();
+  await expect(admin.getByRole('dialog').getByRole('link', { name: arun.email })).toBeVisible();
+  await admin.getByLabel('Status').selectOption('Resolved');
+  await admin.getByLabel(/Reply to the owner/).fill('We sent you a new file.');
+  await admin.getByRole('button', { name: 'Save' }).click();
+  await expect(admin.getByText(/^Ticket saved/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('We sent you a new file.')).toBeVisible();
+  await expect(page.getByText('Status: Resolved')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, meena.email);
+  await page.goto('/dashboard/support');
+  await expect(page.getByText('No tickets yet')).toBeVisible();
+  const other = await tryAll(ticket?.id ?? '');
+  expect([other.read.body, other.resolve.ok, other.answer.ok]).toEqual([[], false, false]);
+  expect(blocked).toEqual([]);
+  await team.close();
+});

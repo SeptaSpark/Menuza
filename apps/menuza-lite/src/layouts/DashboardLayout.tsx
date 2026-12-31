@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from 'react';
+import { Link } from 'react-router';
 import { useBusiness } from '../auth/BusinessProvider';
 import { MenuPreview } from '../components/owner/MenuPreview';
 import { menuPath } from '../utils/links';
@@ -14,6 +15,7 @@ const LINKS: ShellLink[] = [
   { to: '/dashboard/qr', label: 'QR stickers', icon: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2v2h-2ZM18 18h2v2h-2Z' },
   { to: '/dashboard/analytics', label: 'Analytics', icon: 'M5 20v-7M12 20V5M19 20v-10' },
   { to: '/dashboard/templates', label: 'Templates', icon: 'M4 4h16v5H4ZM4 13h7v7H4ZM15 13h5v7h-5Z', under: '/dashboard/settings' },
+  { to: '/dashboard/support', label: 'Support', icon: 'M4 5h16v11H11l-5 4v-4H4ZM8 9h8M8 12h5', under: '/dashboard/settings' },
   { to: '/dashboard/settings', label: 'Settings', icon: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4' },
 ];
 
@@ -40,7 +42,7 @@ export default function DashboardLayout() {
         )}
         actions={<a className="btn btn-secondary" href={path} target="_blank" rel="noopener" onClick={openPreview}>{live ? 'View menu' : 'Preview menu'}</a>}
         notice={business.suspended && (
-          <p className="paused-notice" role="note"><strong>Your menu is paused.</strong> Customers cannot see it now. You can still change it here. Please contact Menuza to switch it on again.</p>
+          <p className="paused-notice" role="note"><strong>Your menu is paused.</strong> Customers cannot see it now. You can still change it here. To have it switched on again, <Link to="/dashboard/support">ask the Menuza team</Link>.</p>
         )}
       />
       {previewing && <MenuPreview path={path} onClose={() => setPreviewing(false)} />}

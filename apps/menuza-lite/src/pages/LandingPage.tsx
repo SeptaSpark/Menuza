@@ -46,6 +46,7 @@ export default function LandingPage() {
             <p>In English and Tamil. Customers scan a sticker, choose their dishes and send you the order on WhatsApp.</p>
             <div className="row">
               {start}
+              <Link className="hero-link" to="/explore">Browse restaurants</Link>
               {isDemo && <Link className="hero-link" to="/m/marina-spice?table=T01">See a sample menu</Link>}
             </div>
           </div>
@@ -97,7 +98,7 @@ export default function LandingPage() {
           {start}
         </section>
       </main>
-      <footer className="site-foot"><span>Menuza, Chennai</span><Link to="/privacy">Privacy</Link></footer>
+      <footer className="site-foot"><span>Menuza, Chennai</span><Link to="/explore">Browse restaurants</Link><Link to="/privacy">Privacy</Link></footer>
     </div>
   );
 }

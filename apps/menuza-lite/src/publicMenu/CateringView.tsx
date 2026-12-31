@@ -185,6 +185,7 @@ export default function CateringView({ menu, tableCode, opened, fetchMenu, onMen
       )}
       <footer className="pm-footer">
         <span>{s.menuBy} <Link to="/" lang="en" target={isFramed() ? '_blank' : undefined}>Menuza</Link></span>
+        <Link to="/explore" target={isFramed() ? '_blank' : undefined}>{s.restaurants}</Link>
         <Link to="/privacy" target={isFramed() ? '_blank' : undefined}>{s.privacy}</Link>
       </footer>
     </div>

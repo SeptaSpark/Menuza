@@ -1,4 +1,4 @@
-import { expect, test, type CDPSession } from '@playwright/test';
+import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { DEMO_CATERER_SLUG, DEMO_SLUG } from '../../src/services/demo/demoData';
 import { blockWhatsApp, expectNoSidewaysScroll, openList, whatsAppRequest } from './support';
 
@@ -8,7 +8,7 @@ test('the demo is labelled on every page, for owners and customers', async ({ pa
   await page.goto('/login');
   await page.getByRole('button', { name: 'Open the demo dashboard' }).click();
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
-  for (const path of ['/dashboard', '/dashboard/menu', '/dashboard/categories', '/dashboard/combos', '/dashboard/catering', '/dashboard/qr', '/dashboard/analytics', '/dashboard/templates', '/dashboard/settings', '/privacy', '/nothing-here', '/m/not-a-restaurant', `/m/${DEMO_SLUG}`]) {
+  for (const path of ['/dashboard', '/dashboard/menu', '/dashboard/categories', '/dashboard/combos', '/dashboard/catering', '/dashboard/qr', '/dashboard/analytics', '/dashboard/templates', '/dashboard/support', '/dashboard/settings', '/explore', '/privacy', '/nothing-here', '/m/not-a-restaurant', `/m/${DEMO_SLUG}`]) {
     await page.goto(path);
     await expect(page.getByText(banner).first(), path).toBeVisible();
   }
@@ -36,7 +36,7 @@ test('the Save button in Settings stays clear of the bottom menu on a phone', as
 for (const width of [320, 360, 768, 1280]) {
   test(`every page for customers fits a ${width} px screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 760 });
-    for (const path of ['/', '/login', '/signup', '/privacy', '/nothing-here', `/m/${DEMO_SLUG}?table=T01`, '/m/not-a-restaurant']) {
+    for (const path of ['/', '/explore', '/login', '/signup', '/privacy', '/nothing-here', `/m/${DEMO_SLUG}?table=T01`, '/m/not-a-restaurant']) {
       await page.goto(path);
       await expect(page.getByRole('heading').first()).toBeVisible();
       await expectNoSidewaysScroll(page);
@@ -55,7 +55,7 @@ for (const width of [320, 360, 768, 1280]) {
     await page.goto('/login');
     await page.getByRole('button', { name: 'Open the demo dashboard' }).click();
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
-    for (const path of ['', '/menu', '/menu?add=1', '/scan', '/categories', '/combos', '/catering', '/qr', '/analytics', '/templates', '/settings']) {
+    for (const path of ['', '/menu', '/menu?add=1', '/scan', '/categories', '/combos', '/catering', '/qr', '/analytics', '/templates', '/support', '/settings']) {
       await page.goto(`/dashboard${path}`);
       await expect(page.getByRole('heading').first()).toBeVisible();
       await page.waitForLoadState('networkidle');
@@ -63,8 +63,12 @@ for (const width of [320, 360, 768, 1280]) {
     }
     await page.getByRole('button', { name: 'Sign out' }).click();
     await page.getByRole('button', { name: 'See the Menuza team’s view' }).click();
-    for (const name of ['Restaurants', 'Templates', 'Stickers', 'New accounts']) {
-      await page.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Restaurants' })).toBeVisible();
+    // The bar at the bottom of a phone leaves out Stickers, which every restaurant in the list links to.
+    await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Stickers' })).toBeVisible({ visible: width > 800 });
+    await expect(page.getByRole('link', { name: 'Stickers of Marina Spice Kitchen' })).toBeVisible();
+    for (const [path, name] of [['', 'Restaurants'], ['/templates', 'Templates'], ['/stickers', 'Stickers'], ['/accounts', 'New accounts'], ['/tickets', 'Tickets'], ['/problems', 'Problems']] as const) {
+      await page.goto(`/admin${path}`);
       await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
       await expect(page.getByText(banner).first()).toBeVisible();
       await expectNoSidewaysScroll(page);
@@ -105,6 +109,106 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByText('₹1,38,000')).toBeVisible();
   });
 }
+
+/** Everything on the page that a finger must hit, except links inside a sentence. */
+const smallTargets = (page: Page) => page.locator('button, input, select, textarea, a').evaluateAll((all) => all.filter((element) => {
+  const { width, height } = (element.closest('label') ?? element).getBoundingClientRect();
+  return width > 0 && !element.matches('.skip-link, .muted a') && (width < 44 || height < 43.5);
+}).map((element) => element.outerHTML.slice(0, 120)));
+
+for (const width of [320, 390, 1280]) {
+  test(`a visitor finds a restaurant in the list on a ${width} px screen, in both languages`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Browse restaurants' }).first().click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Restaurants on Menuza' })).toBeVisible();
+    await expect(page.locator('.dir-card')).toHaveCount(3);
+    expect(await smallTargets(page)).toEqual([]);
+    await page.getByRole('button', { name: 'தமிழ்' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Menuza உணவகங்கள்' })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    expect(await smallTargets(page)).toEqual([]);
+    await page.getByRole('button', { name: 'கேட்டரிங் செய்பவை' }).click();
+    await expect(page.locator('.dir-card')).toHaveCount(2);
+    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByRole('searchbox').fill('triplicane');
+    await expect(page.locator('.dir-card')).toHaveCount(1);
+    await expectNoSidewaysScroll(page);
+    await page.getByRole('link', { name: 'Catering menu of Marina Spice Kitchen' }).click();
+    await expect(page).toHaveURL(/\/m\/marina-spice\/catering$/);
+    // Back shows the same list.
+    await page.goBack();
+    await expect(page.getByRole('searchbox')).toHaveValue('triplicane');
+    await expect(page.locator('.dir-card')).toHaveCount(1);
+    await page.getByRole('searchbox').fill('nowhere');
+    await expect(page.getByText('No restaurant matches')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+
+  test(`an owner raises a ticket and the team answers it on a ${width} px screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    await page.goto('/login');
+    await page.getByRole('button', { name: 'Open the demo dashboard' }).click();
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+    // On a phone Support is reached through Settings.
+    if (width < 800) {
+      await page.getByRole('link', { name: 'Settings' }).click();
+      await page.getByRole('link', { name: 'Open support' }).click();
+    } else await page.getByRole('link', { name: 'Support' }).click();
+    await page.getByRole('button', { name: 'Raise a ticket' }).click();
+    const form = page.getByRole('dialog', { name: 'Raise a ticket' });
+    await form.getByLabel('Subject').fill(`Averyveryverylongwordwithoutanyspaces${'x'.repeat(60)}`);
+    await form.getByLabel('Message').fill('The first line.\nThe second line.');
+    expect(await smallTargets(page)).toEqual([]);
+    await expectNoSidewaysScroll(page);
+    await form.getByRole('button', { name: 'Send ticket' }).click();
+    await expect(form).toBeHidden();
+    await expect(page.getByRole('list', { name: 'Your tickets' }).getByRole('listitem')).toHaveCount(3);
+    await expectNoSidewaysScroll(page);
+
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('button', { name: 'See the Menuza team’s view' }).click();
+    await page.getByRole('link', { name: /^Tickets/ }).click();
+    await expect(page.getByRole('button', { name: /^Open ticket/ })).toHaveCount(4);
+    await expectNoSidewaysScroll(page);
+    await page.getByRole('button', { name: /^Open ticket: Avery/ }).click();
+    const answer = page.getByRole('dialog');
+    await answer.getByLabel('Status').selectOption('Resolved');
+    await answer.getByLabel(/Reply to the owner/).fill('Done. Look again, please.');
+    expect(await smallTargets(page)).toEqual([]);
+    await expectNoSidewaysScroll(page);
+    await answer.getByRole('button', { name: 'Save' }).click();
+    await expect(answer).toBeHidden();
+    await expect(page.getByRole('button', { name: /^Open ticket: Avery/ })).toBeFocused();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('button', { name: 'Open the demo dashboard' }).click();
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+    await page.goto('/dashboard/support');
+    await expect(page.getByText('Done. Look again, please.')).toBeVisible();
+  });
+}
+
+test('the restaurant list works with the keyboard only, and a menu page never downloads it', async ({ page }) => {
+  const files: string[] = [];
+  page.on('request', (request) => files.push(request.url()));
+  await openList(page, `/m/${DEMO_SLUG}`);
+  await page.waitForLoadState('networkidle');
+  expect(files.filter((url) => /directory/i.test(url))).toEqual([]);
+  await page.goto('/explore');
+  await expect(page.locator('.dir-card')).toHaveCount(3);
+  expect(files.filter((url) => /DirectoryPage.*\.js/.test(url))).not.toEqual([]);
+  const search = page.getByRole('searchbox');
+  await search.focus();
+  await page.keyboard.type('coffee');
+  await expect(page.locator('.dir-card')).toHaveCount(1);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Open now' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'View menu of Mylapore Coffee House' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/m\/mylapore-coffee$/);
+});
 
 test('a customer can order with the keyboard only', async ({ page }) => {
   await blockWhatsApp(page);

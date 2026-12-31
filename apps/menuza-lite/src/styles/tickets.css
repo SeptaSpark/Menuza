@@ -1,0 +1,16 @@
+/* Support tickets, for owners and for the Menuza team. */
+.badge-high { background: var(--danger-wash); color: var(--danger); }
+.badge-low { background: var(--brand-wash); color: var(--ink-soft); }
+.ticket-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.ticket-note { padding: 14px 18px; border-radius: var(--corner); background: var(--warn-wash); color: var(--warn-ink); }
+.ticket-list { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
+.ticket { display: grid; gap: 8px; min-width: 0; }
+.ticket.card > h2 { margin: 0; font-size: 1.3125rem; }
+.ticket-words { white-space: pre-line; max-width: 75ch; }
+.ticket-reply { margin-top: 6px; padding: 14px 16px; border-left: 3px solid var(--gold); border-radius: 0 var(--corner) var(--corner) 0; background: var(--brand-wash); }
+.ticket-reply h3 { margin-bottom: 4px; font-size: 1.0625rem; color: var(--brand-strong); }
+.ticket-message { padding: 14px 16px; border-radius: var(--corner); background: var(--brand-wash); }
+.ticket-contact { display: grid; gap: 0; }
+.ticket-contact a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.ticket-row strong { display: block; }
+.ticket-row .ticket-badges { margin-block: 4px; }

@@ -65,7 +65,8 @@
 }
 @media print { .owner-side, .owner-top, .demo-banner, .skip-link { display: none !important; } .owner-shell { display: block; padding: 0; min-height: 0; } }
 .nav-count { display: inline-block; min-width: 20px; margin-left: 8px; padding: 0 6px; border-radius: 99px; background: var(--gold-light); color: var(--deep); font-size: 0.75rem; font-weight: 700; line-height: 20px; text-align: center; }
-@media (max-width: 800px) { .nav-count { margin-left: 4px; } }
+/* In the bar of a phone the number sits by the icon, where it takes no room from the names. */
+@media (max-width: 800px) { .owner-side nav a { position: relative; } .nav-count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; } }
 @media (max-width: 359px) { .owner-side nav a { font-size: 0.6875rem; letter-spacing: -0.03em; white-space: nowrap; } }
 @media (max-width: 359px) { .page-header h1 { font-size: 1.5rem; } }
 

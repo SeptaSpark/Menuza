@@ -1,0 +1,40 @@
+/* The public restaurant list. */
+.dir { min-height: 100dvh; display: flex; flex-direction: column; }
+.dir-top { padding: 0 max(20px, (100% - 1120px) / 2) 64px; background: var(--deep); color: #efe3d2; }
+.dir-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 16px; }
+.dir-bar a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.dir-top a:focus-visible, .dir-languages button:focus-visible { box-shadow: 0 0 0 3px var(--gold-light); }
+.dir-languages { display: flex; padding: 3px; border-radius: 99px; background: rgb(255 255 255 / 12%); }
+.dir-languages button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: none; color: #fff; font-weight: 600; }
+.dir-languages button[aria-pressed='true'] { background: var(--gold-foil); color: var(--deep); }
+.dir-top h1 { margin-top: 20px; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; color: var(--gold-light); }
+.dir-top h1:lang(ta) { font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.35; }
+.dir-top > p { margin-top: 10px; max-width: 52ch; font-size: 1.125rem; }
+.dir-main { flex: 1; width: min(1120px, 100% - 32px); margin: -36px auto 0; padding-bottom: 56px; }
+.dir-main > .empty-state { padding-block: 40px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.dir-main > .empty-state h2 { font-size: 1.4375rem; }
+.dir-tools { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgb(58 20 11 / 12%); }
+.dir-search { position: relative; flex: 1 1 280px; min-width: 0; }
+.dir-search svg { position: absolute; top: 14px; left: 14px; color: var(--ink-soft); pointer-events: none; }
+.dir-search .input { padding-left: 46px; }
+.dir-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dir-chips button { min-height: 50px; padding: 4px 18px; border: 1px solid #d5c8b2; border-radius: 99px; background: var(--surface); font-weight: 600; }
+.dir-chips button:hover { border-color: var(--gold); }
+.dir-chips button:focus-visible { border-radius: 99px; }
+.dir-chips button[aria-pressed='true'] { border-color: var(--brand-strong); background: var(--brand-strong); color: #fff; }
+/* Not by colour alone. */
+.dir-chips button[aria-pressed='true']::before { content: '✓'; content: '✓' / ''; margin-right: 6px; }
+.dir-found { margin: 20px 4px 12px; }
+.dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; list-style: none; margin: 0; padding: 0; }
+.dir-bone { height: 380px; }
+.dir-card { display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.dir-cover { position: relative; height: 150px; border-radius: var(--radius) var(--radius) 0 0; background: var(--card); color: rgb(255 255 255 / 28%); }
+.dir-photo, .dir-cover > .kolam { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.dir-logo { position: absolute; bottom: -24px; left: 20px; display: grid; place-items: center; width: 60px; height: 60px; overflow: hidden; border: 3px solid var(--surface); border-radius: 18px; background: var(--card); color: #fff; font: 400 1.625rem/1 var(--serif); }
+.dir-logo-photo { width: 100%; height: 100%; object-fit: cover; }
+.dir-text { flex: 1; display: grid; align-content: start; gap: 8px; padding: 34px 20px 0; }
+.dir-text h2 { font-size: 1.4375rem; }
+.dir-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 20px 20px; }
+.dir-links .btn { flex: 1 1 130px; }
+.dir-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; width: min(1120px, 100% - 40px); margin-inline: auto; padding-block: 16px; border-top: 1px solid var(--line); color: var(--ink-soft); }
+.dir-foot a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <h2>When you order on WhatsApp</h2>
       <p>The button opens WhatsApp with your order written out. You decide whether to send it. The message goes to the restaurant under WhatsApp’s own privacy policy, and Menuza does not receive a copy.</p>
       <h2>When you own a restaurant on Menuza</h2>
-      <p>We store your name, your email, your restaurant’s details and your menu. The menu, address, phone and WhatsApp number are public once you publish. The Menuza team can see your name, email, phone and how often your menu is used, to support you. Your email is never shown to customers. Passwords are handled by our sign-in provider, Supabase, and are not readable by us.</p>
+      <p>We store your name, your email, your restaurant’s details and your menu. The menu, address, phone and WhatsApp number are public once you publish. Your restaurant’s name, description, address, hours and pictures then also appear in our public restaurant list, unless you turn that off in Settings. The Menuza team can see your name, email, phone and how often your menu is used, to support you. Your email is never shown to customers. When you raise a support ticket, we keep it with our reply; only you and the Menuza team can read it. Passwords are handled by our sign-in provider, Supabase, and are not readable by us.</p>
       <h2>Technical providers</h2>
       <p>The web host and Supabase process connection details, such as IP addresses, to deliver pages and protect the service.</p>
       <p lang="ta"><strong>சுருக்கமாக:</strong> மெனு எத்தனை முறை திறக்கப்பட்டது போன்ற எண்ணிக்கையும், பக்கம் வேலை செய்யாதபோது அதன் தொழில்நுட்பப் பிழையும் மட்டுமே பதிவாகும். உங்கள் பெயரோ தொலைபேசி எண்ணோ பதிவாகாது.</p>

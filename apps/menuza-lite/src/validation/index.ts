@@ -1,4 +1,4 @@
-import type { BusinessInput, CategoryInput, ComboInput, MenuItemInput, OpeningHours, PackageInput } from '../types';
+import type { BusinessInput, CategoryInput, ComboInput, MenuItemInput, OpeningHours, PackageInput, TicketInput } from '../types';
 import { PACKAGE_MAX, PACKAGE_MIN, type CateringSettings } from '../utils/catering';
 import { COMBO_MAX, COMBO_MIN } from '../utils/combo';
 import { isPhone, normalizeWhatsApp } from '../utils/phone';
@@ -130,8 +130,8 @@ export function hoursError(hours: OpeningHours): string | null {
   return null;
 }
 
-/** Images and catering are saved separately, so they are not part of this form. */
-export type BusinessDraft = Omit<BusinessInput, 'logoPath' | 'coverPath' | 'status' | keyof CateringSettings>;
+/** Images, catering and the place in the directory are saved separately, so they are not part of this form. */
+export type BusinessDraft = Omit<BusinessInput, 'logoPath' | 'coverPath' | 'status' | 'listed' | keyof CateringSettings>;
 export function validateBusiness(draft: BusinessDraft): Validated<BusinessDraft> {
   const errors: FieldErrors<BusinessDraft> = {};
   const whatsapp = normalizeWhatsApp(draft.whatsapp);
@@ -155,6 +155,18 @@ export function validateBusiness(draft: BusinessDraft): Validated<BusinessDraft>
   if (googleReviewUrl === null) errors.googleReviewUrl = 'Paste the review link Google gives you, like https://g.page/r/…/review.';
   const hoursProblem = hoursError(value.openingHours);
   if (hoursProblem) errors.openingHours = hoursProblem;
+  return finish(value, errors);
+}
+
+export const SUBJECT_MAX = 120;
+export const MESSAGE_MAX = 2000;
+export function validateTicket(draft: TicketInput): Validated<TicketInput> {
+  const errors: FieldErrors<TicketInput> = {};
+  const value = { ...draft, subject: draft.subject.trim(), message: draft.message.trim() };
+  if (value.subject.length < 3) errors.subject = 'Say in a few words what it is about.';
+  else if (value.subject.length > SUBJECT_MAX) errors.subject = `Use at most ${SUBJECT_MAX} characters.`;
+  if (value.message.length < 10) errors.message = 'Describe it in a sentence or two, so that we can help.';
+  else if (value.message.length > MESSAGE_MAX) errors.message = `Use at most ${MESSAGE_MAX} characters. You have ${value.message.length}.`;
   return finish(value, errors);
 }
 

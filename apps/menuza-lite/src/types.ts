@@ -38,9 +38,14 @@ export interface PublicBusiness {
   status: BusinessStatus;
 }
 /** `suspended`: an administrator has paused the menu, so customers cannot see it even when published.
-    `allowedTemplates`: the menu templates the Menuza team lets it use. */
-export type Business = PublicBusiness & { ownerId: string; suspended: boolean; allowedTemplates: string[]; createdAt: string };
-export type BusinessInput = Omit<PublicBusiness, 'id'>;
+    `allowedTemplates`: the menu templates the Menuza team lets it use.
+    `listed`: whether it appears in the directory while published. */
+export type Business = PublicBusiness & { ownerId: string; suspended: boolean; allowedTemplates: string[]; listed: boolean; createdAt: string };
+/** Without `listed`, a new restaurant gets the default of the database: listed. */
+export type BusinessInput = Omit<PublicBusiness, 'id'> & { listed?: boolean };
+
+/** One restaurant in the public directory. Never holds a phone number or anything about the owner. */
+export type DirectoryEntry = Pick<PublicBusiness, 'slug' | 'name' | 'description' | 'descriptionTa' | 'address' | 'openingHours' | 'logoPath' | 'coverPath' | 'theme' | 'brandColor' | 'catering'>;
 
 export interface PublicCategory { id: string; nameEn: string; nameTa: string }
 export interface Category extends PublicCategory { businessId: string; position: number; enabled: boolean }
@@ -137,6 +142,24 @@ export interface AdminBusiness {
   menuOpens: number;
   whatsappClicks: number;
 }
+
+export type TicketCategory = 'menu' | 'qr' | 'orders' | 'account' | 'fault' | 'other';
+export type TicketPriority = 'low' | 'normal' | 'high';
+export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+export interface TicketInput { subject: string; category: TicketCategory; priority: TicketPriority; message: string }
+/** What the Menuza team sets. */
+export interface TicketAnswer { status: TicketStatus; adminReply: string }
+/** An owner's question to the Menuza team, with at most one reply. */
+export interface Ticket extends TicketInput, TicketAnswer {
+  id: string;
+  businessId: string;
+  createdAt: string;
+  updatedAt: string;
+  /** null until it is resolved or closed. */
+  resolvedAt: string | null;
+}
+export type AdminTicket = Ticket & { businessName: string; phone: string; ownerName: string; ownerEmail: string };
+
 export interface AdminOverview {
   /** Newest first. */
   businesses: AdminBusiness[];
@@ -144,6 +167,8 @@ export interface AdminOverview {
   waiting: { id: string; name: string; email: string; createdAt: string }[];
   /** Latest first. */
   problems: SeenProblem[];
+  /** Newest first: every unfinished one, and the 200 finished last. */
+  tickets: AdminTicket[];
 }
 
 /** Something that broke. Holds no personal details: see services/problems.ts. */

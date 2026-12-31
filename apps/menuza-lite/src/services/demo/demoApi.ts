@@ -1,12 +1,12 @@
-import type { AnalyticsDays, AnalyticsSummary, Business, Language, SessionUser } from '../../types';
+import type { AnalyticsDays, AnalyticsSummary, Business, Language, SessionUser, Ticket } from '../../types';
 import { imageExtension, prepareImage } from '../../utils/image';
 import { byTableCode, normalizeTableCode } from '../../utils/links';
-import { ApiError, MAX_OLD_ADDRESSES, TOO_MANY_ADDRESSES, type MenuzaApi } from '../api';
+import { ApiError, MAX_OLD_ADDRESSES, MAX_OPEN_TICKETS, TOO_MANY_ADDRESSES, TOO_MANY_TICKETS, type MenuzaApi } from '../api';
 import { samplePhotoUrl } from './demoArt';
 import { createDemoDb, type DemoDb, type StoredEvent } from './demoData';
 
-const DB_KEY = 'menuza.demo.v14.db';
-const SESSION_KEY = 'menuza.demo.v14.session';
+const DB_KEY = 'menuza.demo.v15.db';
+const SESSION_KEY = 'menuza.demo.v15.session';
 const DAY = 86_400_000;
 const IST = 330 * 60_000;
 
@@ -149,7 +149,7 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
           const user = requireUser();
           if (mine(db)) throw new ApiError('conflict', 'This account already has a restaurant.');
           requireFreeSlug(db, input.slug, user.id);
-          const business = { ...input, id: crypto.randomUUID(), ownerId: user.id, suspended: false, allowedTemplates: [], createdAt: new Date(now()).toISOString() };
+          const business = { listed: true, ...input, id: crypto.randomUUID(), ownerId: user.id, suspended: false, allowedTemplates: [], createdAt: new Date(now()).toISOString() };
           db.businesses.push(business);
           return business;
         }),
@@ -321,7 +321,7 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
         const db = read();
         const business = findBySlug(db, slug);
         if (!business || ((business.status !== 'published' || business.suspended) && business.ownerId !== currentUser()?.id)) return null;
-        const { ownerId: _owner, createdAt: _since, allowedTemplates: _allowed, suspended, ...publicBusiness } = business;
+        const { ownerId: _owner, createdAt: _since, allowedTemplates: _allowed, listed: _listed, suspended, ...publicBusiness } = business;
         const categories = db.categories.filter((row) => row.businessId === business.id && row.enabled).sort(byPosition);
         const visible = new Set(categories.map((category) => category.id));
         const items = db.items.filter((item) => visible.has(item.categoryId) && (item.onMenu || business.catering !== 'off')).sort(byPosition)
@@ -353,6 +353,34 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
           console.warn('Menu activity was not recorded', error);
         }
       },
+    },
+
+    directory: {
+      list: async () =>
+        read().businesses
+          .filter((row) => row.status === 'published' && !row.suspended && row.listed)
+          .map(({ slug, name, description, descriptionTa, address, openingHours, logoPath, coverPath, theme, brandColor, catering }) =>
+            ({ slug, name, description, descriptionTa, address, openingHours, logoPath, coverPath, theme, brandColor, catering }))
+          .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())),
+    },
+
+    support: {
+      list: async (businessId) => {
+        const db = read();
+        requireMine(db, businessId);
+        return db.tickets.filter((row) => row.businessId === businessId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      },
+      create: async (businessId, { subject, category, priority, message }, id = crypto.randomUUID()) =>
+        write((db) => {
+          requireMine(db, businessId);
+          const saved = db.tickets.find((row) => row.id === id && row.businessId === businessId);
+          if (saved) return saved;
+          if (db.tickets.filter((row) => row.businessId === businessId && row.resolvedAt === null).length >= MAX_OPEN_TICKETS) throw new ApiError('conflict', TOO_MANY_TICKETS);
+          const at = new Date(now()).toISOString();
+          const ticket: Ticket = { id, businessId, subject, category, priority, message, status: 'open', adminReply: '', resolvedAt: null, createdAt: at, updatedAt: at };
+          db.tickets.push(ticket);
+          return ticket;
+        }),
     },
 
     analytics: {
@@ -407,6 +435,11 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
             .map(({ id, fullName, email, createdAt }) => ({ id, name: fullName, email, createdAt }))
             .sort(newest),
           problems: [...db.problems].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen)),
+          tickets: db.tickets.map((ticket) => {
+            const business = db.businesses.find((row) => row.id === ticket.businessId);
+            const owner = db.accounts.find((account) => account.id === business?.ownerId);
+            return { ...ticket, businessName: business?.name ?? '', phone: business?.phone ?? '', ownerName: owner?.fullName ?? '', ownerEmail: owner?.email ?? '' };
+          }).sort(newest),
         };
       },
       setSuspended: async (businessId, suspended) =>
@@ -428,6 +461,18 @@ export function createDemoApi(storage: DemoStorage, now: () => number = Date.now
         write((db) => {
           requireAdmin(db);
           db.problems = db.problems.filter((row) => row.id !== id);
+        }),
+      updateTicket: async (id, answer) =>
+        write((db) => {
+          requireAdmin(db);
+          const ticket = db.tickets.find((row) => row.id === id);
+          if (!ticket) throw gone();
+          const at = new Date(now()).toISOString();
+          const status = answer.status ?? ticket.status;
+          const adminReply = answer.adminReply ?? ticket.adminReply;
+          const resolvedAt = status === 'resolved' || status === 'closed' ? (ticket.resolvedAt ?? at) : null;
+          Object.assign(ticket, { status, adminReply, resolvedAt, updatedAt: at });
+          return { status, adminReply, resolvedAt, updatedAt: at };
         }),
     },
   };

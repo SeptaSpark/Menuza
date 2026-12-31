@@ -234,6 +234,43 @@ describe.each([
     expect((await customer.publicMenu.get('arun-test'))?.business.template).toBeNull();
     expect((await admin.admin.overview()).businesses.find((row) => row.id === mess.id)).toMatchObject({ template: null, allowedTemplates: ['cafe'] });
 
+    // Directory
+    const listed = async () => (await customer.directory.list()).filter((row) => ['arun-test', 'meena-test'].includes(row.slug));
+    const [entry, ...others] = await listed();
+    expect(others).toEqual([]); // the other one is a draft
+    expect(entry).toMatchObject({ slug: 'arun-test', name: 'Test Mess', address: '1 Main Road, Chennai', openingHours: business('x').openingHours, theme: 'burgundy', catering: 'off' });
+    for (const secret of ['id', 'ownerId', 'phone', 'whatsapp', 'listed']) expect(entry).not.toHaveProperty(secret);
+    expect(await arun.business.update(mess.id, { listed: false })).toMatchObject({ listed: false, status: 'published' });
+    expect(await listed()).toEqual([]);
+    const reopened = await customer.publicMenu.get('arun-test');
+    expect(reopened?.business).toMatchObject({ slug: 'arun-test' });
+    expect(reopened?.business).not.toHaveProperty('listed');
+    await arun.business.update(mess.id, { listed: true });
+    await admin.admin.setSuspended(mess.id, true);
+    expect(await listed()).toEqual([]);
+    await admin.admin.setSuspended(mess.id, false);
+    expect(await listed()).toHaveLength(1);
+
+    // Support tickets
+    const question = { subject: 'Sticker does not scan', category: 'qr', priority: 'high', message: 'Table 4: அது திறக்கவில்லை.' } as const;
+    const ticketId = crypto.randomUUID();
+    const ticket = await arun.support.create(mess.id, question, ticketId);
+    expect(ticket).toMatchObject({ ...question, id: ticketId, businessId: mess.id, status: 'open', adminReply: '', resolvedAt: null });
+    expect(await arun.support.create(mess.id, question, ticketId)).toEqual(ticket);
+    expect(await arun.support.list(mess.id)).toEqual([ticket]);
+    await expect(meena.support.create(mess.id, question)).rejects.toMatchObject({ code: 'forbidden' });
+    expect(await meena.support.list(mess.id).catch(() => [])).toEqual([]);
+    for (let n = 2; n <= 5; n++) await arun.support.create(mess.id, question);
+    await expect(arun.support.create(mess.id, question)).rejects.toMatchObject({ code: 'conflict', message: expect.stringMatching(/5 tickets/) });
+    await expect(arun.admin.updateTicket(ticketId, { status: 'resolved' })).rejects.toMatchObject({ code: 'forbidden' });
+    const queued = async () => (await admin.admin.overview()).tickets.find((row) => row.id === ticketId);
+    expect(await queued()).toMatchObject({ ...question, status: 'open', businessId: mess.id, businessName: 'Test Mess', phone: '+91 98400 12345', ownerName: 'Arun', ownerEmail: 'a@example.com' });
+    expect(await admin.admin.updateTicket(ticketId, { adminReply: 'Print it again.' })).toMatchObject({ status: 'open', adminReply: 'Print it again.', resolvedAt: null });
+    expect(await admin.admin.updateTicket(ticketId, { status: 'resolved' })).toMatchObject({ status: 'resolved', adminReply: 'Print it again.', resolvedAt: expect.any(String) });
+    expect((await arun.support.list(mess.id)).find((row) => row.id === ticketId)).toMatchObject({ status: 'resolved', adminReply: 'Print it again.' });
+    await expect(admin.admin.updateTicket(crypto.randomUUID(), { status: 'closed' })).rejects.toMatchObject({ code: 'not_found' });
+    expect(await arun.support.create(mess.id, question)).toMatchObject({ status: 'open' });
+
     // Problems
     expect(all.problems).toEqual([]);
     for (let n = 0; n < 2; n++) await customer.problems.report({ kind: 'crash', message: 'Oh no', page: '/m/arun-test' });

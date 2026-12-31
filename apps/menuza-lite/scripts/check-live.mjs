@@ -67,7 +67,7 @@ await check('The published code uses this database and holds no secret key', asy
   return connected ? null : `None of the ${seen.size} code files mentions ${database}. Were the settings in place when the site was built?`;
 });
 
-for (const table of ['profiles', 'businesses', 'menu_categories', 'menu_items', 'menu_combos', 'restaurant_tables', 'analytics_events', 'platform_admins', 'business_old_slugs', 'app_problems']) {
+for (const table of ['profiles', 'businesses', 'menu_categories', 'menu_items', 'menu_combos', 'restaurant_tables', 'analytics_events', 'platform_admins', 'business_old_slugs', 'app_problems', 'support_tickets']) {
   await check(`Strangers cannot read the table ${table}`, async () => {
     const response = await get(`${database}/rest/v1/${table}?select=*`, { headers: { ...headers, Range: '0-0' } });
     const body = await response.json().catch(() => null);
@@ -78,7 +78,14 @@ for (const table of ['profiles', 'businesses', 'menu_categories', 'menu_items', 
 await check('Customers can ask for a menu', async () => {
   const response = await rpc('get_public_menu', { p_slug: 'check-live-no-such-restaurant' });
   const body = await response.text();
-  return response.ok && (body === '' || body === 'null') ? null : `Status ${response.status} ${body.slice(0, 160)}. Were all four migrations applied?`;
+  return response.ok && (body === '' || body === 'null') ? null : `Status ${response.status} ${body.slice(0, 160)}. Were all migrations applied?`;
+});
+await check('Anyone can ask for the restaurant directory, without private details', async () => {
+  const response = await rpc('get_public_directory', {});
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(body)) return `Status ${response.status} ${JSON.stringify(body)?.slice(0, 160)}. Were all migrations applied?`;
+  const leaked = ['owner_id', 'phone', 'whatsapp'].filter((name) => body.some((row) => name in row));
+  return leaked.length ? `It gives out: ${leaked.join(', ')}` : null;
 });
 await check('The health check for the uptime monitor answers', async () => {
   const response = await get(`${database}/rest/v1/rpc/health_check`, { headers: { apikey: key } });

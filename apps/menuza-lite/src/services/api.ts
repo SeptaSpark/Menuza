@@ -1,6 +1,6 @@
 import type {
-  AdminOverview, AnalyticsDays, AnalyticsEvent, AnalyticsSummary, Business, BusinessInput, CateringPackage, Category, CategoryInput, Combo, ComboInput, PackageInput,
-  MenuItem, MenuItemInput, Problem, PublicMenu, RestaurantTable, SecondStepSetup, SessionUser,
+  AdminOverview, AnalyticsDays, AnalyticsEvent, AnalyticsSummary, Business, BusinessInput, CateringPackage, Category, CategoryInput, Combo, ComboInput, DirectoryEntry, PackageInput,
+  MenuItem, MenuItemInput, Problem, PublicMenu, RestaurantTable, SecondStepSetup, SessionUser, Ticket, TicketAnswer, TicketInput,
 } from '../types';
 import { reportProblem } from './problems';
 
@@ -25,6 +25,12 @@ export type ImageKind = 'logo' | 'cover' | 'item';
 /** Old addresses stay reserved for printed codes, so their number is limited. */
 export const MAX_OLD_ADDRESSES = 10;
 export const TOO_MANY_ADDRESSES = `You have already changed your web address ${MAX_OLD_ADDRESSES} times. Choose one you used before, or contact Menuza.`;
+
+/** The database counts too. Finished tickets are not limited. */
+export const MAX_OPEN_TICKETS = 5;
+export const TOO_MANY_TICKETS = `You have ${MAX_OPEN_TICKETS} tickets that are not finished yet. Wait for an answer to one of them before you send another.`;
+
+export type TicketState = Pick<Ticket, 'status' | 'adminReply' | 'resolvedAt' | 'updatedAt'>;
 
 export interface MenuzaApi {
   readonly mode: 'live' | 'demo';
@@ -103,6 +109,19 @@ export interface MenuzaApi {
     track(event: AnalyticsEvent): Promise<void>;
   };
 
+  directory: {
+    /** Every published restaurant that is not paused and whose owner has not switched it off, by name. For anyone. */
+    list(): Promise<DirectoryEntry[]>;
+  };
+
+  /** Questions from owners to the Menuza team. An owner can send and read them, never change them. */
+  support: {
+    /** Newest first. */
+    list(businessId: string): Promise<Ticket[]>;
+    /** Give the same `id` when trying again after a lost connection: it never sends the ticket twice. */
+    create(businessId: string, input: TicketInput, id?: string): Promise<Ticket>;
+  };
+
   analytics: {
     summary(businessId: string, days: AnalyticsDays): Promise<AnalyticsSummary>;
   };
@@ -127,5 +146,7 @@ export interface MenuzaApi {
     setTemplates(businessId: string, templates: string[]): Promise<void>;
     /** Takes a problem off the list. It returns if it happens again. */
     clearProblem(id: string): Promise<void>;
+    /** Only what is in `answer` changes. Returns the ticket's state afterwards. */
+    updateTicket(id: string, answer: Partial<TicketAnswer>): Promise<TicketState>;
   };
 }

@@ -43,7 +43,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => db.close());
 
-const TABLES = ['profiles', 'businesses', 'menu_categories', 'menu_items', 'menu_combos', 'catering_packages', 'restaurant_tables', 'analytics_events', 'platform_admins', 'business_old_slugs', 'app_problems'];
+const TABLES = ['profiles', 'businesses', 'menu_categories', 'menu_items', 'menu_combos', 'catering_packages', 'restaurant_tables', 'analytics_events', 'platform_admins', 'business_old_slugs', 'app_problems', 'support_tickets'];
 
 describe('every table', () => {
   it('has row level security on', async () => {
@@ -59,12 +59,12 @@ describe('every table', () => {
   it('only exposes the intended functions to visitors', async () => {
     const { rows } = await db.query<{ proname: string }>(
       `select proname from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute') order by 1`);
-    expect(rows.map((row) => row.proname)).toEqual(['get_public_menu', 'health_check', 'report_problem', 'track_event']);
+    expect(rows.map((row) => row.proname)).toEqual(['get_public_directory', 'get_public_menu', 'health_check', 'report_problem', 'track_event']);
   });
   it('pins the search path of every function that runs with raised rights', async () => {
     const { rows } = await db.query<{ proname: string; proconfig: string[] | null }>(
       `select proname, proconfig from pg_proc where pronamespace = 'public'::regnamespace and prosecdef order by 1`);
-    expect(rows.map((row) => row.proname)).toEqual(expect.arrayContaining(['get_public_menu', 'is_slug_available', 'track_event']));
+    expect(rows.map((row) => row.proname)).toEqual(expect.arrayContaining(['admin_update_ticket', 'get_public_directory', 'get_public_menu', 'is_slug_available', 'track_event']));
     for (const row of rows) expect(row, row.proname).toMatchObject({ proconfig: ['search_path=""'] });
   });
 });

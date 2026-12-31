@@ -1,4 +1,4 @@
-import type { AnalyticsEvent, Business, CateringPackage, Category, Combo, FoodType, MenuItem, RestaurantTable, SeenProblem } from '../../types';
+import type { AnalyticsEvent, Business, CateringPackage, Category, Combo, FoodType, MenuItem, RestaurantTable, SeenProblem, Ticket } from '../../types';
 import { NO_CATERING } from '../../utils/catering';
 import { everyDay } from '../../utils/hours';
 
@@ -17,6 +17,7 @@ export interface DemoDb {
   tables: RestaurantTable[];
   events: StoredEvent[];
   problems: SeenProblem[];
+  tickets: Ticket[];
 }
 
 type Dish = {
@@ -247,7 +248,7 @@ export function createDemoDb(now: number): DemoDb {
         address: '12 Beach Road, Triplicane, Chennai 600005', phone: '+91 90000 00000', whatsapp: '919000000000',
         openingHours: everyDay({ open: '07:00', close: '15:30' }, { open: '18:00', close: '22:30' }),
         logoPath: null, coverPath: 'demo/chicken-biryani.webp', defaultLanguage: 'en', theme: 'burgundy', brandColor: null, template: null, googleReviewUrl: '',
-        status: 'published', suspended: false, allowedTemplates: ['tiffin-centre', 'dosa-corner', 'biryani', 'chettinad', 'seafood', 'parotta-stall'], createdAt: daysAgo(40),
+        status: 'published', suspended: false, listed: true, allowedTemplates: ['tiffin-centre', 'dosa-corner', 'biryani', 'chettinad', 'seafood', 'parotta-stall'], createdAt: daysAgo(40),
         catering: 'also', cateringMinGuests: 25, cateringNoticeDays: 3,
       },
       {
@@ -256,7 +257,7 @@ export function createDemoDb(now: number): DemoDb {
         address: '4 North Mada Street, Mylapore, Chennai 600004', phone: '+91 90000 00001', whatsapp: '919000000001',
         openingHours: everyDay({ open: '06:00', close: '21:00' }),
         logoPath: null, coverPath: 'demo/filter-coffee.webp', defaultLanguage: 'ta', theme: 'coffee', brandColor: null, template: null, googleReviewUrl: '',
-        status: 'published', suspended: false, allowedTemplates: ['filter-coffee', 'tea-stall', 'cafe'], createdAt: daysAgo(21), ...NO_CATERING,
+        status: 'published', suspended: false, listed: true, allowedTemplates: ['filter-coffee', 'tea-stall', 'cafe'], createdAt: daysAgo(21), ...NO_CATERING,
       },
       {
         id: kaveri, ownerId: 'demo-ravi', slug: DEMO_CATERER_SLUG, name: 'Kaveri Catering',
@@ -265,7 +266,7 @@ export function createDemoDb(now: number): DemoDb {
         address: '27 Arcot Road, Vadapalani, Chennai 600026', phone: '+91 90000 00002', whatsapp: '919000000002',
         openingHours: everyDay({ open: '08:00', close: '20:00' }),
         logoPath: null, coverPath: null, defaultLanguage: 'en', theme: 'leaf', brandColor: null, template: null, googleReviewUrl: '',
-        status: 'published', suspended: false, allowedTemplates: [], createdAt: daysAgo(12),
+        status: 'published', suspended: false, listed: true, allowedTemplates: [], createdAt: daysAgo(12),
         catering: 'only', cateringMinGuests: 50, cateringNoticeDays: 5,
       },
     ],
@@ -282,5 +283,23 @@ export function createDemoDb(now: number): DemoDb {
     tables,
     events: sampleEvents(marina, marinaMenu.items, tables, now),
     problems: [],
+    tickets: [
+      {
+        id: `${marina}-ticket2`, businessId: marina, subject: 'Can the sticker be printed on metal?', category: 'qr', priority: 'normal',
+        message: 'Our tables get wet every evening. Can I give the sticker file to a shop that prints on steel plates?',
+        status: 'open', adminReply: '', resolvedAt: null, createdAt: daysAgo(1), updatedAt: daysAgo(1),
+      },
+      {
+        id: `${marina}-ticket1`, businessId: marina, subject: 'Tamil name shows English', category: 'menu', priority: 'low',
+        message: 'One parotta shows its description in English on the Tamil menu. What should I do?',
+        status: 'resolved', adminReply: 'The Tamil description of that dish is empty, so customers see the English one. Open Menu, press Edit on the dish and fill in the Tamil description.',
+        resolvedAt: daysAgo(8), createdAt: daysAgo(9), updatedAt: daysAgo(8),
+      },
+      {
+        id: `${mylapore}-ticket1`, businessId: mylapore, subject: 'Orders go to my old number', category: 'orders', priority: 'high',
+        message: 'I changed my WhatsApp number last week. Two customers say their order went to the old one. Please check.',
+        status: 'in_progress', adminReply: '', resolvedAt: null, createdAt: daysAgo(2), updatedAt: daysAgo(1),
+      },
+    ],
   };
 }

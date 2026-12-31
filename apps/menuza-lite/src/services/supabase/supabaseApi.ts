@@ -1,11 +1,11 @@
 import { createClient, type User } from '@supabase/supabase-js';
 import type { BusinessInput, CategoryInput, ComboInput, MenuItemInput, PackageInput, SessionUser } from '../../types';
 import { imageExtension, prepareImage } from '../../utils/image';
-import { ApiError, TOO_MANY_ADDRESSES, type MenuzaApi } from '../api';
+import { ApiError, TOO_MANY_ADDRESSES, TOO_MANY_TICKETS, type MenuzaApi } from '../api';
 import { reportProblem } from '../problems';
 import type { Database } from './database.types';
 import {
-  businessColumns, categoryColumns, comboColumns, itemColumns, packageColumns, toAdminOverview, toAnalytics, toBusiness, toCategory, toCombo, toItem, toPackage, toPublicMenu, toTable,
+  businessColumns, categoryColumns, comboColumns, itemColumns, packageColumns, toAdminOverview, toAnalytics, toBusiness, toCategory, toCombo, toDirectory, toItem, toPackage, toPublicMenu, toTable, toTicket, toTicketState,
 } from './mappers';
 
 const BUCKET = 'menu-images';
@@ -34,6 +34,8 @@ function toApiError(error: ServiceError): ApiError {
       return make('conflict', 'The dishes in this category have just changed. Check the number and confirm again.');
     case 'MZ002':
       return make('conflict', TOO_MANY_ADDRESSES);
+    case 'MZ003':
+      return make('conflict', TOO_MANY_TICKETS);
     case '42501':
       return make('forbidden', 'You do not have access to this. Try signing in again.');
     case 'PGRST116': case 'P0002':
@@ -277,6 +279,25 @@ export function createSupabaseApi(url: string, anonKey: string): MenuzaApi {
       },
     },
 
+    directory: {
+      async list() {
+        return toDirectory(unwrap(await client.rpc('get_public_directory', {})) ?? []);
+      },
+    },
+
+    support: {
+      async list(businessId) {
+        const rows = unwrap(await client.from('support_tickets').select('*').eq('business_id', businessId).order('created_at', { ascending: false }).order('id'));
+        return (rows ?? []).map(toTicket);
+      },
+      async create(businessId, { subject, category, priority, message }, id = crypto.randomUUID()) {
+        const result = await client.from('support_tickets').insert({ id, business_id: businessId, subject, category, priority, message }).select('*').single();
+        // The first try was saved although its answer never arrived.
+        if (result.error?.code === '23505') return toTicket(unwrapRow(await client.from('support_tickets').select('*').eq('id', id).single()));
+        return toTicket(unwrapRow(result));
+      },
+    },
+
     analytics: {
       async summary(businessId, days) {
         return toAnalytics(unwrapRow(await client.rpc('get_analytics', { p_business_id: businessId, ...(days && { p_days: days }) })));
@@ -331,6 +352,11 @@ export function createSupabaseApi(url: string, anonKey: string): MenuzaApi {
       },
       async clearProblem(id) {
         unwrap(await client.rpc('admin_clear_problem', { p_id: id }));
+      },
+      async updateTicket(id, { status, adminReply }) {
+        return toTicketState(unwrapRow(await client.rpc('admin_update_ticket', {
+          p_ticket_id: id, ...(status !== undefined && { p_status: status }), ...(adminReply !== undefined && { p_admin_reply: adminReply }),
+        })));
       },
     },
   };

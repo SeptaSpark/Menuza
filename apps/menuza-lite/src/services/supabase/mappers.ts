@@ -1,9 +1,10 @@
 import type {
-  AdminOverview, AnalyticsSummary, Business, BusinessInput, CateringPackage, Category, CategoryInput, Combo, ComboInput, MenuItem, MenuItemInput,
-  PackageInput, PublicBusiness, PublicCombo, PublicItem, PublicMenu, PublicPackage, RestaurantTable,
+  AdminOverview, AnalyticsSummary, Business, BusinessInput, CateringPackage, Category, CategoryInput, Combo, ComboInput, DirectoryEntry, MenuItem, MenuItemInput,
+  PackageInput, PublicBusiness, PublicCombo, PublicItem, PublicMenu, PublicPackage, RestaurantTable, Ticket,
 } from '../../types';
-import type { AdminJson, AnalyticsJson, BusinessRow, CategoryRow, ComboRow, ItemRow, PackageRow, PublicMenuJson, TableRow } from './database.types';
+import type { AdminJson, AnalyticsJson, BusinessRow, CategoryRow, ComboRow, DirectoryJson, ItemRow, PackageRow, PublicMenuJson, TableRow, TicketRow, TicketStateJson } from './database.types';
 import { byTableCode } from '../../utils/links';
+import type { TicketState } from '../api';
 
 function toPublicBusiness(row: PublicMenuJson['business']): PublicBusiness {
   return {
@@ -15,7 +16,7 @@ function toPublicBusiness(row: PublicMenuJson['business']): PublicBusiness {
   };
 }
 export const toBusiness = (row: BusinessRow): Business => ({
-  ...toPublicBusiness(row), ownerId: row.owner_id, suspended: row.suspended_at !== null, allowedTemplates: row.allowed_templates, createdAt: row.created_at,
+  ...toPublicBusiness(row), ownerId: row.owner_id, suspended: row.suspended_at !== null, allowedTemplates: row.allowed_templates, listed: row.listed, createdAt: row.created_at,
 });
 
 export const toCategory = (row: CategoryRow): Category => ({
@@ -48,6 +49,19 @@ export const toPackage = (row: PackageRow): CateringPackage => ({ ...toPublicPac
 
 export const toTable = (row: TableRow): RestaurantTable => ({ id: row.id, businessId: row.business_id, code: row.code });
 
+export const toDirectory = (json: DirectoryJson): DirectoryEntry[] => json.map((row) => ({
+  slug: row.slug, name: row.name, description: row.description, descriptionTa: row.description_ta, address: row.address, openingHours: row.opening_hours,
+  logoPath: row.logo_path, coverPath: row.cover_path, theme: row.theme, brandColor: row.brand_color, catering: row.catering,
+}));
+
+export const toTicketState = (row: TicketStateJson): TicketState => ({
+  status: row.status, adminReply: row.admin_reply, resolvedAt: row.resolved_at, updatedAt: row.updated_at,
+});
+export const toTicket = (row: Omit<TicketRow, 'owner_id'>): Ticket => ({
+  ...toTicketState(row), id: row.id, businessId: row.business_id, subject: row.subject, category: row.category, priority: row.priority,
+  message: row.message, createdAt: row.created_at,
+});
+
 export const toPublicMenu = (json: PublicMenuJson): PublicMenu => ({
   business: toPublicBusiness(json.business),
   categories: json.categories.map((row) => ({ id: row.id, nameEn: row.name_en, nameTa: row.name_ta })),
@@ -72,13 +86,14 @@ export const toAdminOverview = (json: AdminJson): AdminOverview => ({
   })),
   waiting: json.waiting.map((row) => ({ id: row.id, name: row.name, email: row.email, createdAt: row.created_at })),
   problems: json.problems.map(({ last_seen, ...row }) => ({ ...row, lastSeen: last_seen })),
+  tickets: json.tickets.map((row) => ({ ...toTicket(row), businessName: row.business_name, phone: row.phone, ownerName: row.owner_name, ownerEmail: row.owner_email })),
 });
 
 const BUSINESS_COLUMNS = {
   slug: 'slug', name: 'name', description: 'description', descriptionTa: 'description_ta', address: 'address',
   phone: 'phone', whatsapp: 'whatsapp', openingHours: 'opening_hours', logoPath: 'logo_path', coverPath: 'cover_path',
   defaultLanguage: 'default_language', theme: 'theme', brandColor: 'brand_color', template: 'template', googleReviewUrl: 'google_review_url', status: 'status',
-  catering: 'catering', cateringMinGuests: 'catering_min_guests', cateringNoticeDays: 'catering_notice_days',
+  catering: 'catering', cateringMinGuests: 'catering_min_guests', cateringNoticeDays: 'catering_notice_days', listed: 'listed',
 } as const satisfies Record<keyof BusinessInput, keyof BusinessRow>;
 
 const CATEGORY_COLUMNS = {

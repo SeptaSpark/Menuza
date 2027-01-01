@@ -75,8 +75,8 @@ export async function menuBackup(api: MenuzaApi, business: Business, at: Date): 
         'combos.csv     Every combo.',
         'packages.csv   Every catering package.',
         'pictures       Your logo, cover and dish photos.',
-        'backup.json    An exact copy, with your restaurant details, hours and tables. Keep it: Menuza can use it to put your menu back.',
-        '', 'Changing these files does not change your menu on Menuza.', '',
+        'backup.json    An exact copy, with your restaurant details, hours and tables. Keep it: SeptaMenu can use it to put your menu back.',
+        '', 'Changing these files does not change your menu on SeptaMenu.', '',
       ].join('\r\n')),
       text('dishes.csv', toCsv([
         ['Category', 'Category in Tamil', 'Category shown', 'Dish', 'Dish in Tamil', 'Description', 'Description in Tamil', 'Price (INR)', 'On restaurant menu', 'Catering price per person (INR)', 'Type', 'Sold out',

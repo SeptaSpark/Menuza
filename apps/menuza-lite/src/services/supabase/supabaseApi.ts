@@ -17,7 +17,7 @@ interface ServiceError { message: string; name?: string; code?: string; status?:
 function toApiError(error: ServiceError): ApiError {
   const make = (code: ApiError['code'], message: string) => new ApiError(code, message, { cause: error });
   if (/fetch|network|load failed/i.test(error.message)) {
-    return make('network', 'Could not reach Menuza. Check your internet connection and try again.');
+    return make('network', 'Could not reach SeptaMenu. Check your internet connection and try again.');
   }
   if (error.name === 'AuthSessionMissingError') return make('auth', SESSION_ENDED);
   switch (error.code) {
@@ -329,7 +329,7 @@ export function createSupabaseApi(url: string, anonKey: string): MenuzaApi {
         if (error) throw toApiError(error);
         // Left over from an attempt that was not finished. Only a few are allowed.
         for (const { id, status } of data.all) if (status === 'unverified') await client.auth.mfa.unenroll({ factorId: id });
-        const created = await client.auth.mfa.enroll({ factorType: 'totp', issuer: 'Menuza', friendlyName: `Menuza ${new Date().toISOString()}` });
+        const created = await client.auth.mfa.enroll({ factorType: 'totp', issuer: 'SeptaMenu', friendlyName: `SeptaMenu ${new Date().toISOString()}` });
         if (created.error) throw toApiError(created.error);
         return { id: created.data.id, key: created.data.totp.secret, uri: created.data.totp.uri };
       },

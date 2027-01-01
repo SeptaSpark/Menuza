@@ -15,7 +15,7 @@ const cards = () => screen.queryAllByRole('listitem').map((card) => within(card)
 describe('directory', () => {
   it('shows every restaurant to a visitor, with the right links', async () => {
     renderApp('/explore', api);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Restaurants on Menuza' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Restaurants on SeptaMenu' })).toBeVisible();
     expect(await screen.findByText('3 restaurants')).toBeVisible();
     expect(cards()).toEqual(['Kaveri Catering', 'Marina Spice Kitchen', 'Mylapore Coffee House']);
     expect(screen.getByRole('link', { name: 'View menu of Marina Spice Kitchen' })).toHaveAttribute('href', '/m/marina-spice');
@@ -56,7 +56,7 @@ describe('directory', () => {
   it('switches to Tamil and remembers it', async () => {
     const { user, unmount } = renderApp('/explore', api);
     await user.click(await screen.findByRole('button', { name: 'தமிழ்' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Menuza உணவகங்கள்' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'SeptaMenu உணவகங்கள்' })).toBeVisible();
     expect(await screen.findByText(/சீரக சம்பா பிரியாணி/)).toHaveAttribute('lang', 'ta');
     expect(screen.getByRole('link', { name: 'Marina Spice Kitchen: மெனுவைப் பார்' })).toBeVisible();
     unmount();
@@ -98,7 +98,7 @@ describe('directory', () => {
 describe('the home page', () => {
   it('shows the listed restaurants to anyone, and searches the full list', async () => {
     const { user, router } = renderApp('/', api);
-    const section = await screen.findByRole('region', { name: 'Restaurants on Menuza' });
+    const section = await screen.findByRole('region', { name: 'Restaurants on SeptaMenu' });
     expect(await within(section).findByRole('link', { name: 'View menu of Marina Spice Kitchen' })).toHaveAttribute('href', '/m/marina-spice');
     expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(3);
     await user.type(within(section).getByRole('searchbox'), 'coffee{Enter}');
@@ -123,7 +123,7 @@ describe('the home page', () => {
       const { unmount } = renderApp('/', api);
       expect(await screen.findByRole('heading', { level: 1, name: /Your menu on every/ })).toBeVisible();
       expect(list).toHaveBeenCalled();
-      await waitFor(() => expect(screen.queryByRole('region', { name: 'Restaurants on Menuza' })).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.queryByRole('region', { name: 'Restaurants on SeptaMenu' })).not.toBeInTheDocument());
       unmount();
     }
   });
@@ -149,24 +149,24 @@ describe('the owner’s switch', () => {
     const { user } = renderApp('/dashboard/settings', api);
     const toggle = await screen.findByRole('switch', { name: 'Show my restaurant' });
     expect(toggle).not.toBeChecked();
-    expect(screen.getByText(/also on Menuza’s home page, shows your name, description, address, hours and pictures/)).toBeVisible();
+    expect(screen.getByText(/also on SeptaMenu’s home page, shows your name, description, address, hours and pictures/)).toBeVisible();
     await user.click(toggle);
     expect(await screen.findByText('Your restaurant is in the public list.')).toBeVisible();
     expect(toggle).toBeChecked();
   });
 
   it('stays where it was when saving fails', async () => {
-    vi.spyOn(api.business, 'update').mockRejectedValueOnce(new ApiError('network', 'Could not reach Menuza.'));
+    vi.spyOn(api.business, 'update').mockRejectedValueOnce(new ApiError('network', 'Could not reach SeptaMenu.'));
     const { user } = renderApp('/dashboard/settings', api);
     await user.click(await screen.findByRole('switch', { name: 'Show my restaurant' }));
-    expect(await screen.findByText('Could not reach Menuza.')).toBeVisible();
+    expect(await screen.findByText('Could not reach SeptaMenu.')).toBeVisible();
     expect(screen.getByRole('switch', { name: 'Show my restaurant' })).toBeChecked();
   });
 
   it('is announced where the owner publishes, unless it is off', async () => {
     await api.business.update(MARINA, { status: 'draft' });
     const { user } = renderApp('/dashboard/settings', api);
-    expect(await screen.findByText(/Publishing also puts your restaurant in Menuza’s public restaurant list/)).toBeVisible();
+    expect(await screen.findByText(/Publishing also puts your restaurant in SeptaMenu’s public restaurant list/)).toBeVisible();
     await user.click(screen.getByRole('switch', { name: 'Show my restaurant' }));
     await waitFor(() => expect(screen.queryByText(/Publishing also puts/)).not.toBeInTheDocument());
   });

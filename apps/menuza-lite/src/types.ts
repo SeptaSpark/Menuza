@@ -38,7 +38,7 @@ export interface PublicBusiness {
   status: BusinessStatus;
 }
 /** `suspended`: an administrator has paused the menu, so customers cannot see it even when published.
-    `allowedTemplates`: the menu templates the Menuza team lets it use.
+    `allowedTemplates`: the menu templates the SeptaMenu team lets it use.
     `listed`: whether it appears in the directory while published. */
 export type Business = PublicBusiness & { ownerId: string; suspended: boolean; allowedTemplates: string[]; listed: boolean; createdAt: string };
 /** Without `listed`, a new restaurant gets the default of the database: not listed. */
@@ -120,7 +120,7 @@ export interface AnalyticsSummary {
   tables: { code: string; opens: number; whatsappClicks: number }[];
 }
 
-/** One restaurant as the Menuza team sees it. The figures cover the last 30 days. */
+/** One restaurant as the SeptaMenu team sees it. The figures cover the last 30 days. */
 export interface AdminBusiness {
   id: string;
   slug: string;
@@ -147,9 +147,9 @@ export type TicketCategory = 'menu' | 'qr' | 'orders' | 'account' | 'fault' | 'o
 export type TicketPriority = 'low' | 'normal' | 'high';
 export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 export interface TicketInput { subject: string; category: TicketCategory; priority: TicketPriority; message: string }
-/** What the Menuza team sets. */
+/** What the SeptaMenu team sets. */
 export interface TicketAnswer { status: TicketStatus; adminReply: string }
-/** An owner's question to the Menuza team, with at most one reply. */
+/** An owner's question to the SeptaMenu team, with at most one reply. */
 export interface Ticket extends TicketInput, TicketAnswer {
   id: string;
   businessId: string;

@@ -202,7 +202,7 @@ test('two owners never see or change each other’s restaurant', async ({ page }
   expect(await meena.api.menu.listCategories(meena.business.id)).toHaveLength(1);
 });
 
-test('an owner sells a combo in their own colour, and the Menuza team can pause the menu', async ({ page, browser, baseURL }) => {
+test('an owner sells a combo in their own colour, and the SeptaMenu team can pause the menu', async ({ page, browser, baseURL }) => {
   test.setTimeout(120_000);
   const { email, business } = await seedOwner();
   const blocked = await enforceHeaders(page);
@@ -784,7 +784,7 @@ test('an owner’s ticket reaches the team, is answered, and stays closed to oth
   // The connection fails once; the form keeps its words.
   await page.route('**/rest/v1/support_tickets*', (route) => route.abort(), { times: 1 });
   await page.getByRole('button', { name: 'Send ticket' }).click();
-  await expect(page.getByText(/Could not reach Menuza/)).toBeVisible();
+  await expect(page.getByText(/Could not reach SeptaMenu/)).toBeVisible();
   await page.getByRole('button', { name: 'Send ticket' }).click();
   await expect(page.getByText('Your ticket is sent.')).toBeVisible();
   const [ticket] = await arun.api.support.list(arun.business.id);

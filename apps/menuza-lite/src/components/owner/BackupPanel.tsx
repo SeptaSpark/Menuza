@@ -9,7 +9,7 @@ import { Button } from '../Button';
 import { useToast } from '../Toast';
 import { dishes as countDishes } from './plural';
 
-/** The owner's own copy, for when something is deleted by mistake or they leave Menuza. */
+/** The owner's own copy, for when something is deleted by mistake or they leave SeptaMenu. */
 export function BackupPanel() {
   const api = useApi();
   const notify = useToast();

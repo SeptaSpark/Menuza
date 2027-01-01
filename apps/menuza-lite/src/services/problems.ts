@@ -21,7 +21,7 @@ function describe(cause: unknown): string {
 }
 
 /**
- * Tells the Menuza team that something broke. Says what and on which page, never who.
+ * Tells the SeptaMenu team that something broke. Says what and on which page, never who.
  * "service" is an unexpected answer from the database; "crash" is a fault in this app.
  */
 export function reportProblem(kind: Problem['kind'], cause: unknown): void {

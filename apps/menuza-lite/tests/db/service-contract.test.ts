@@ -200,7 +200,7 @@ describe.each([
     expect(await arun.analytics.summary(mess.id, null)).toMatchObject({ menuOpens: 1, series: [] });
     expect(await meena.analytics.summary(cafe.id, 30)).toMatchObject({ menuOpens: 0, topItems: [], tables: [] });
 
-    // The Menuza team
+    // The SeptaMenu team
     await customer.auth.signUp({ email: 'new@example.com', password: 'long-enough', fullName: 'New' });
     await customer.auth.signOut();
     const admin = client();

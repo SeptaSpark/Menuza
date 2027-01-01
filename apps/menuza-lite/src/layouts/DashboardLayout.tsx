@@ -42,7 +42,7 @@ export default function DashboardLayout() {
         )}
         actions={<a className="btn btn-secondary" href={path} target="_blank" rel="noopener" onClick={openPreview}>{live ? 'View menu' : 'Preview menu'}</a>}
         notice={business.suspended && (
-          <p className="paused-notice" role="note"><strong>Your menu is paused.</strong> Customers cannot see it now. You can still change it here. To have it switched on again, <Link to="/dashboard/support">ask the Menuza team</Link>.</p>
+          <p className="paused-notice" role="note"><strong>Your menu is paused.</strong> Customers cannot see it now. You can still change it here. To have it switched on again, <Link to="/dashboard/support">ask the SeptaMenu team</Link>.</p>
         )}
       />
       {previewing && <MenuPreview path={path} onClose={() => setPreviewing(false)} />}

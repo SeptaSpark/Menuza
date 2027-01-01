@@ -138,7 +138,7 @@ export function ItemForm({ businessId, item, categories, defaultCategoryId, forC
                 <TextArea label="Description in English" optional value={draft.descriptionEn} error={errors.descriptionEn} onChange={(event) => change({ descriptionEn: event.target.value })} />
                 <TextArea label="Description in Tamil" optional lang="ta" value={draft.descriptionTa} error={errors.descriptionTa} onChange={(event) => change({ descriptionTa: event.target.value })} />
               </div>
-              <p className="field-hint">Menuza does not translate for you. Customers reading in Tamil see your English text where the Tamil is empty.</p>
+              <p className="field-hint">SeptaMenu does not translate for you. Customers reading in Tamil see your English text where the Tamil is empty.</p>
               <ImagePicker label="Photo" savedUrl={savedUrl} change={picture} onChange={setPicture} library={{ photos: PHOTOS, dishNames: [draft.nameEn, draft.nameTa] }} />
               <ExtraDetails draft={draft} errors={errors} onChange={change} />
             </div>

@@ -62,7 +62,7 @@ for (const width of [320, 360, 768, 1280]) {
       await expectNoSidewaysScroll(page);
     }
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await page.getByRole('button', { name: 'See the Menuza team’s view' }).click();
+    await page.getByRole('button', { name: 'See the SeptaMenu team’s view' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Restaurants' })).toBeVisible();
     // The bar at the bottom of a phone leaves out Stickers, which every restaurant in the list links to.
     await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Stickers' })).toBeVisible({ visible: width > 800 });
@@ -122,15 +122,15 @@ for (const width of [320, 390, 1280]) {
     await page.goto('/');
     // The home page shows them at once, without an account.
     await expect(page.locator('.home-restaurants .dir-card')).toHaveCount(3);
-    await expect(page.getByRole('heading', { name: 'Restaurants on Menuza' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Restaurants on SeptaMenu' })).toBeInViewport();
     expect(await smallTargets(page)).toEqual([]);
     await expectNoSidewaysScroll(page);
     await page.getByRole('link', { name: 'Browse restaurants' }).first().click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Restaurants on Menuza' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Restaurants on SeptaMenu' })).toBeVisible();
     await expect(page.locator('.dir-card')).toHaveCount(3);
     expect(await smallTargets(page)).toEqual([]);
     await page.getByRole('button', { name: 'தமிழ்' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Menuza உணவகங்கள்' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'SeptaMenu உணவகங்கள்' })).toBeVisible();
     await expectNoSidewaysScroll(page);
     expect(await smallTargets(page)).toEqual([]);
     await page.getByRole('button', { name: 'கேட்டரிங் செய்பவை' }).click();
@@ -172,7 +172,7 @@ for (const width of [320, 390, 1280]) {
     await expectNoSidewaysScroll(page);
 
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await page.getByRole('button', { name: 'See the Menuza team’s view' }).click();
+    await page.getByRole('button', { name: 'See the SeptaMenu team’s view' }).click();
     await page.getByRole('link', { name: /^Tickets/ }).click();
     await expect(page.getByRole('button', { name: /^Open ticket/ })).toHaveCount(4);
     await expectNoSidewaysScroll(page);

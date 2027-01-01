@@ -1,11 +1,11 @@
-# Menuza Lite
+# SeptaMenu
 
 Digital QR menus for small restaurants in Chennai, in English and Tamil, with order requests on WhatsApp.
 
 **Owners** set up a restaurant, manage dishes, prices and combos, use their own colour, print QR stickers for the restaurant and each table, offer catering, and see what customers look at.
 **Customers** scan, browse in their language, and send an order request to the restaurant's WhatsApp. For a function they enter the number of members, choose dishes onto a banana leaf and get an approximate quotation. No app and no account.
 **Anyone** can look through the restaurants on the home page and at `/explore` whose owners chose to be listed.
-**The Menuza team** sees every restaurant at `/admin`, can pause a menu, and answers the owners' support tickets.
+**The SeptaMenu team** sees every restaurant at `/admin`, can pause a menu, and answers the owners' support tickets.
 
 ## Run it
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Without configuration this starts the **demo**: two sample restaurants and a caterer, kept in your browser only and labelled on every page. Open the printed address and choose **Sign in > Open the demo dashboard** or **See the Menuza team’s view**, or go straight to `/m/marina-spice?table=T01` or the caterer at `/m/kaveri-catering`.
+Without configuration this starts the **demo**: two sample restaurants and a caterer, kept in your browser only and labelled on every page. Open the printed address and choose **Sign in > Open the demo dashboard** or **See the SeptaMenu team’s view**, or go straight to `/m/marina-spice?table=T01` or the caterer at `/m/kaveri-catering`.
 
 To use a real database, follow [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 

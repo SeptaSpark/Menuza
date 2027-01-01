@@ -111,7 +111,7 @@ async function auth(db: PGlite, request: Request, url: URL, { sub: userId = null
       const secret = Array.from({ length: 32 }, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[randomInt(32)]).join('');
       const factor: Factor = { id: randomUUID(), userId: user.id, friendly_name: body.friendly_name ?? '', factor_type: 'totp', status: 'unverified', secret };
       factors.push(factor);
-      return { status: 200, body: { id: factor.id, type: 'totp', friendly_name: factor.friendly_name, totp: { qr_code: '<svg/>', secret, uri: `otpauth://totp/Menuza:${user.email}?secret=${secret}&issuer=Menuza` } } };
+      return { status: 200, body: { id: factor.id, type: 'totp', friendly_name: factor.friendly_name, totp: { qr_code: '<svg/>', secret, uri: `otpauth://totp/SeptaMenu:${user.email}?secret=${secret}&issuer=SeptaMenu` } } };
     }
     const factor = own.find((row) => row.id === factorId);
     if (!factor) throw new HttpError(404, { code: 404, error_code: 'mfa_factor_not_found', msg: 'Factor not found' });

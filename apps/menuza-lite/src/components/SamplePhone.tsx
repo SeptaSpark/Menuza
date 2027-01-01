@@ -11,7 +11,7 @@ const SAMPLE: { en: string; ta: string; price: number; type: FoodType; picture: 
   { en: 'Filter Coffee', ta: 'ஃபில்டர் காபி', price: 55, type: 'veg', picture: coffee },
 ];
 
-/** A drawing of a menu on a phone, for the pages that introduce Menuza. */
+/** A drawing of a menu on a phone, for the pages that introduce SeptaMenu. */
 export function SamplePhone() {
   return (
     <div className="sample-phone" role="img" aria-label="A sample menu on a phone, with dish pictures, names in English and Tamil, and prices">

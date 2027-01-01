@@ -118,9 +118,9 @@ describe('colour and review link', () => {
 });
 
 describe('admin area', () => {
-  it('opens for the Menuza team, finds a restaurant and pauses it', async () => {
+  it('opens for the SeptaMenu team, finds a restaurant and pauses it', async () => {
     const { user, router } = renderApp('/login', api);
-    await user.click(await screen.findByRole('button', { name: 'See the Menuza team’s view' }));
+    await user.click(await screen.findByRole('button', { name: 'See the SeptaMenu team’s view' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Restaurants' })).toBeVisible();
     expect(router.state.location.pathname).toBe('/admin');
     // A phone number is found however it is written.
@@ -162,7 +162,7 @@ describe('admin area', () => {
   it('asks for the second step before showing anything, and explains a wrong code', async () => {
     await signIn(api, 'priya@demo.menuza');
     const step = vi.spyOn(api.admin, 'secondStep').mockResolvedValue('setup');
-    vi.spyOn(api.admin, 'startSecondStep').mockResolvedValue({ id: 'f1', key: 'ABCDEFGH', uri: 'otpauth://totp/Menuza:x?secret=ABCDEFGH' });
+    vi.spyOn(api.admin, 'startSecondStep').mockResolvedValue({ id: 'f1', key: 'ABCDEFGH', uri: 'otpauth://totp/SeptaMenu:x?secret=ABCDEFGH' });
     const confirm = vi.spyOn(api.admin, 'confirmSecondStep').mockRejectedValueOnce(new ApiError('auth', 'That code is not right.'));
     const { user } = renderApp('/admin', api);
     await user.click(await screen.findByRole('button', { name: 'I have the app' }));
@@ -212,7 +212,7 @@ describe('admin area', () => {
     await api.business.update(MARINA, { status: 'draft' });
     const { user } = renderApp('/dashboard/settings', api);
     await user.click(await screen.findByRole('button', { name: 'Publish menu' }));
-    expect(await screen.findByText(/once Menuza switches it on again/)).toBeVisible();
+    expect(await screen.findByText(/once SeptaMenu switches it on again/)).toBeVisible();
     expect(screen.queryByText(/menu is published/)).not.toBeInTheDocument();
   });
 

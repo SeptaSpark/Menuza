@@ -5,7 +5,7 @@ import { asUser, createDatabase } from '../support/database';
 
 const ARUN = '00000000-0000-4000-8000-00000000000a';
 const MEENA = '00000000-0000-4000-8000-00000000000b';
-const PRIYA = '00000000-0000-4000-8000-00000000000c'; // on the Menuza team
+const PRIYA = '00000000-0000-4000-8000-00000000000c'; // on the SeptaMenu team
 const HOURS = JSON.stringify(Array.from({ length: 7 }, () => [{ open: '09:00', close: '22:00' }]));
 let db: PGlite;
 let arunBiz = '';

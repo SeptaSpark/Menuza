@@ -45,13 +45,13 @@ describe('support page', () => {
     // Saved, but the answer is lost.
     vi.spyOn(api.support, 'create').mockImplementationOnce(async (...args) => {
       await create(...args);
-      throw new ApiError('network', 'Could not reach Menuza.');
+      throw new ApiError('network', 'Could not reach SeptaMenu.');
     });
     const { user, form } = await openForm();
     await user.type(within(form).getByLabelText('Subject'), 'Sent twice?');
     await user.type(within(form).getByLabelText('Message'), 'The connection is slow here.');
     await user.click(within(form).getByRole('button', { name: 'Send ticket' }));
-    expect(await within(form).findByRole('alert')).toHaveTextContent('Could not reach Menuza.');
+    expect(await within(form).findByRole('alert')).toHaveTextContent('Could not reach SeptaMenu.');
     expect(within(form).getByLabelText('Subject')).toHaveValue('Sent twice?');
     await user.click(within(form).getByRole('button', { name: 'Send ticket' }));
     expect(await screen.findByText('Your ticket is sent.')).toBeVisible();
@@ -77,7 +77,7 @@ describe('support page', () => {
   });
 
   it('has an empty state and an error state', async () => {
-    const list = vi.spyOn(api.support, 'list').mockRejectedValueOnce(new ApiError('network', 'Could not reach Menuza.')).mockResolvedValue([]);
+    const list = vi.spyOn(api.support, 'list').mockRejectedValueOnce(new ApiError('network', 'Could not reach SeptaMenu.')).mockResolvedValue([]);
     const { user } = renderApp('/dashboard/support', api);
     await user.click(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('No tickets yet')).toBeVisible();
@@ -89,7 +89,7 @@ describe('support page', () => {
     await api.admin.setSuspended(MARINA, true);
     await signIn(api);
     const { user } = renderApp('/dashboard', api);
-    await user.click(await screen.findByRole('link', { name: 'ask the Menuza team' }));
+    await user.click(await screen.findByRole('link', { name: 'ask the SeptaMenu team' }));
     expect(await screen.findByRole('button', { name: 'Raise a ticket' })).toBeVisible();
   });
 });
@@ -119,12 +119,12 @@ describe('ticket queue', () => {
   });
 
   it('sends only what was changed, and keeps the form after a failure', async () => {
-    const update = vi.spyOn(api.admin, 'updateTicket').mockRejectedValueOnce(new ApiError('network', 'Could not reach Menuza.'));
+    const update = vi.spyOn(api.admin, 'updateTicket').mockRejectedValueOnce(new ApiError('network', 'Could not reach SeptaMenu.'));
     const { user } = renderApp('/admin/tickets', api);
     await user.click(await screen.findByRole('button', { name: 'Open ticket: Orders go to my old number' }));
     await user.type(screen.getByLabelText(/Reply to the owner/), 'We are looking at it.');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach Menuza.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach SeptaMenu.');
     expect(screen.getByLabelText(/Reply to the owner/)).toHaveValue('We are looking at it.');
     expect(update).toHaveBeenCalledWith('demo-mylapore-ticket1', { adminReply: 'We are looking at it.' });
     await user.click(screen.getByRole('button', { name: 'Cancel' }));

@@ -14,7 +14,7 @@ import '../styles/owner-pages.css';
 import { lookOf } from '../templates/looks';
 import { TEMPLATES, type Template } from '../templates/starters';
 
-/** The templates the Menuza team has given this restaurant. The database refuses any other. */
+/** The templates the SeptaMenu team has given this restaurant. The database refuses any other. */
 export default function TemplatesPage() {
   usePageTitle('Templates');
   const api = useApi();
@@ -42,7 +42,7 @@ export default function TemplatesPage() {
     return (
       <>
         <PageHeader title="Templates" />
-        <EmptyState title="No templates yet">The Menuza team chooses the menu templates for each restaurant. Ask them for one that suits your shop. Until then you can choose your colour, logo and cover photo in Settings.</EmptyState>
+        <EmptyState title="No templates yet">The SeptaMenu team chooses the menu templates for each restaurant. Ask them for one that suits your shop. Until then you can choose your colour, logo and cover photo in Settings.</EmptyState>
       </>
     );
   }

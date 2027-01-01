@@ -107,7 +107,7 @@ it('shows only recorded activity, and an empty state when there is none', async 
 it('says so when figures cannot be loaded', async () => {
   const api = createTestApi();
   await signIn(api);
-  vi.spyOn(api.analytics, 'summary').mockRejectedValue(new ApiError('network', 'Could not reach Menuza.'));
+  vi.spyOn(api.analytics, 'summary').mockRejectedValue(new ApiError('network', 'Could not reach SeptaMenu.'));
   renderApp('/dashboard/analytics', api);
-  expect(await screen.findByText('Could not reach Menuza.')).toBeInTheDocument();
+  expect(await screen.findByText('Could not reach SeptaMenu.')).toBeInTheDocument();
 });

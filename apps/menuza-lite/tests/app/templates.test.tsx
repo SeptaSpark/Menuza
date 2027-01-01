@@ -10,7 +10,7 @@ beforeEach(() => { api = createTestApi(); });
 const asAdmin = () => api.auth.signIn({ email: DEMO_ADMIN_EMAIL, password: 'anything' });
 const given = async () => (await api.admin.overview()).businesses.find((row) => row.id === MARINA);
 
-describe('templates, for the Menuza team', () => {
+describe('templates, for the SeptaMenu team', () => {
   it('shows all 50, and gives a restaurant the ticked ones', async () => {
     await asAdmin();
     const { user } = renderApp('/admin/templates', api);

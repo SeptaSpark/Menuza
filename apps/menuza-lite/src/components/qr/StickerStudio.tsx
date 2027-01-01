@@ -181,5 +181,5 @@ export function StickerStudio({ shop, tables, selected, onSelect }: Props) {
 export function LocalAddressNotice() {
   const origin = publicOrigin();
   if (!/^https?:\/\/(localhost|127\.|\[::1\])/.test(origin)) return null;
-  return <p className="notice">These codes point to {origin}, which only works on this computer. Open Menuza from its public web address before printing.</p>;
+  return <p className="notice">These codes point to {origin}, which only works on this computer. Open SeptaMenu from its public web address before printing.</p>;
 }

@@ -80,7 +80,7 @@ export function TicketForm({ businessId, onSent, onClose }: { businessId: string
       <LeaveGuard when={dirty} />
       {asking && (
         <ConfirmDialog title="Close without sending?" confirmLabel="Discard ticket" onConfirm={async () => onClose()} onClose={() => setAsking(false)}>
-          <p>What you typed has not been sent to Menuza.</p>
+          <p>What you typed has not been sent to SeptaMenu.</p>
         </ConfirmDialog>
       )}
     </>

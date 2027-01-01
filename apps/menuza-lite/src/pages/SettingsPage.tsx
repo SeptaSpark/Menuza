@@ -49,7 +49,7 @@ export default function SettingsPage() {
       <section className="card publish-panel">
         <div>
           <h2>Menu templates</h2>
-          <p className="muted">{business.template ? `Your menu uses the “${templateName(business.template)}” design.` : 'Ready-made designs for your kind of shop, chosen by the Menuza team.'}</p>
+          <p className="muted">{business.template ? `Your menu uses the “${templateName(business.template)}” design.` : 'Ready-made designs for your kind of shop, chosen by the SeptaMenu team.'}</p>
         </div>
         <LinkButton to="/dashboard/templates">See templates</LinkButton>
       </section>
@@ -57,7 +57,7 @@ export default function SettingsPage() {
       <BackupPanel />
       <section className="card publish-panel">
         <div>
-          <h2>Help from Menuza</h2>
+          <h2>Help from SeptaMenu</h2>
           <p className="muted">Ask the team a question, and read the answers to earlier ones.</p>
         </div>
         <LinkButton to="/dashboard/support">Open support</LinkButton>

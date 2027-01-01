@@ -1,7 +1,7 @@
 import type { Language } from '../types';
 
 const en = {
-  title: 'Restaurants on Menuza',
+  title: 'Restaurants on SeptaMenu',
   intro: 'Look through the menus of restaurants and caterers. You need no account.',
   language: 'Page language',
   search: 'Restaurant name or area',
@@ -26,7 +26,7 @@ const en = {
 export type DirectoryStrings = typeof en;
 
 const ta: DirectoryStrings = {
-  title: 'Menuza உணவகங்கள்',
+  title: 'SeptaMenu உணவகங்கள்',
   intro: 'உணவகங்கள், கேட்டரிங் செய்பவர்களின் மெனுவை இங்கே பாருங்கள். கணக்கு தேவையில்லை.',
   language: 'பக்கத்தின் மொழி',
   search: 'பெயர் அல்லது பகுதி',

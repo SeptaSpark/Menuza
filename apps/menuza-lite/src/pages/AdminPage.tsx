@@ -44,7 +44,7 @@ export default function AdminPage() {
 
   return (
     <>
-      <PageHero title="Restaurants">Every restaurant on Menuza, and how its menu was used in the last 30 days.</PageHero>
+      <PageHero title="Restaurants">Every restaurant on SeptaMenu, and how its menu was used in the last 30 days.</PageHero>
       <dl className="figures" aria-label="Restaurants by state">
         <Figure label="Restaurants" value={businesses.length} />
         <Figure label="Live" value={total('live')} />

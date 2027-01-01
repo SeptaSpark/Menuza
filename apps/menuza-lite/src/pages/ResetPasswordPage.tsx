@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
     notify('Password changed');
     navigate('/dashboard', { replace: true });
   };
-  // The Menuza team's accounts need the code from the phone as well: the emailed link alone is refused.
+  // The SeptaMenu team's accounts need the code from the phone as well: the emailed link alone is refused.
   if (needsCode) return <SecondStep setup={false} onDone={() => { setNeedsCode(false); void submit(save); }} />;
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();

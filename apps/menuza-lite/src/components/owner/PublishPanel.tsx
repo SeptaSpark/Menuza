@@ -18,7 +18,7 @@ export function PublishPanel() {
 
   const setStatus = async (status: BusinessStatus) => {
     setBusiness(await api.business.update(business.id, { status }));
-    notify(status === 'published' ? business.suspended ? 'Saved. Customers will see your menu once Menuza switches it on again.' : 'Your menu is published.' : 'Your menu is unpublished.');
+    notify(status === 'published' ? business.suspended ? 'Saved. Customers will see your menu once SeptaMenu switches it on again.' : 'Your menu is published.' : 'Your menu is unpublished.');
   };
 
   const publish = async () => {
@@ -39,8 +39,8 @@ export function PublishPanel() {
     <section className="card publish-panel">
       <div>
         <h2>{business.suspended ? 'Your menu is paused' : published ? 'Your menu is published' : 'Your menu is a draft'}</h2>
-        <p className="muted">{business.suspended ? 'Menuza has paused this menu, so customers cannot see it for now.' : published ? 'Anyone with your link or QR code can see it.' : 'Only you can see it. Publish it so that customers can open it with your QR code.'}</p>
-        {!published && business.listed && <p className="muted">Publishing also puts your restaurant in Menuza’s public restaurant list. To leave it out, turn off “Show my restaurant” below.</p>}
+        <p className="muted">{business.suspended ? 'SeptaMenu has paused this menu, so customers cannot see it for now.' : published ? 'Anyone with your link or QR code can see it.' : 'Only you can see it. Publish it so that customers can open it with your QR code.'}</p>
+        {!published && business.listed && <p className="muted">Publishing also puts your restaurant in SeptaMenu’s public restaurant list. To leave it out, turn off “Show my restaurant” below.</p>}
       </div>
       {published ? <Button onClick={() => setAsking('unpublish')}>Unpublish menu</Button> : <Button variant="primary" busy={busy} onClick={() => void publish()}>Publish menu</Button>}
       {asking === 'unpublish' && (

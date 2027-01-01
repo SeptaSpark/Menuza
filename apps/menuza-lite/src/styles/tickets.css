@@ -1,4 +1,4 @@
-/* Support tickets, for owners and for the Menuza team. */
+/* Support tickets, for owners and for the SeptaMenu team. */
 .badge-high { background: var(--danger-wash); color: var(--danger); }
 .badge-low { background: var(--brand-wash); color: var(--ink-soft); }
 .ticket-badges { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -203,7 +203,7 @@ describe('settings', () => {
 
   it('still asks while a save is running, and keeps the edit when it then fails', async () => {
     let fail = () => {};
-    api.business.update = () => new Promise((_resolve, reject) => { fail = () => reject(new ApiError('network', 'Could not reach Menuza.')); });
+    api.business.update = () => new Promise((_resolve, reject) => { fail = () => reject(new ApiError('network', 'Could not reach SeptaMenu.')); });
     const { user, router } = renderApp('/dashboard/settings', api);
     await screen.findByLabelText('Address');
     fill('Address', 'Edited');
@@ -211,7 +211,7 @@ describe('settings', () => {
     void router.navigate('/dashboard/menu');
     await user.click(within(await screen.findByRole('dialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Cancel' }));
     fail();
-    expect(await screen.findByText('Could not reach Menuza.')).toBeVisible();
+    expect(await screen.findByText('Could not reach SeptaMenu.')).toBeVisible();
     expect(screen.getByLabelText('Address')).toHaveValue('Edited');
   });
 
@@ -245,11 +245,11 @@ describe('settings', () => {
     api.images.upload = async () => 'demo-marina/new.webp';
     const remove = vi.spyOn(api.images, 'remove');
     const realUpdate = api.business.update;
-    api.business.update = () => Promise.reject(new ApiError('forbidden', 'Could not reach Menuza.'));
+    api.business.update = () => Promise.reject(new ApiError('forbidden', 'Could not reach SeptaMenu.'));
     const { user } = renderApp('/dashboard/settings', api);
     await user.upload(await screen.findByLabelText(/^Logo/), new File(['x'], 'logo.png', { type: 'image/png' }));
     await user.click(screen.getByRole('button', { name: 'Save settings' }));
-    expect(await screen.findByText('Could not reach Menuza.')).toBeVisible();
+    expect(await screen.findByText('Could not reach SeptaMenu.')).toBeVisible();
     expect(remove.mock.calls).toEqual([['demo-marina/new.webp']]);
 
     api.business.update = realUpdate;
@@ -286,11 +286,11 @@ describe('settings', () => {
 describe('overview', () => {
   it('still shows the menu figures when the activity cannot be loaded', async () => {
     await signIn(api);
-    api.analytics.summary = () => Promise.reject(new ApiError('network', 'Could not reach Menuza.'));
+    api.analytics.summary = () => Promise.reject(new ApiError('network', 'Could not reach SeptaMenu.'));
     renderApp('/dashboard', api);
     const figures = await screen.findByRole('region', { name: 'Your menu' });
     expect(within(figures).getByText('Sold out').closest('div')).toHaveTextContent('2');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach Menuza.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach SeptaMenu.');
     expect(screen.queryByText(/of 4 done/)).not.toBeInTheDocument();
   });
 

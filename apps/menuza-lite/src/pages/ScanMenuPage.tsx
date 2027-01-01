@@ -83,7 +83,7 @@ export default function ScanMenuPage() {
   return (
     <>
       <MenuTabs />
-      <PageHeader title="Scan your menu card">Menuza reads the dishes and prices from your printed menu. You check them, then add them.</PageHeader>
+      <PageHeader title="Scan your menu card">SeptaMenu reads the dishes and prices from your printed menu. You check them, then add them.</PageHeader>
       <LeaveGuard when={draft.dishes.length > 0} />
       {names.error && !names.data && <ErrorState message={names.error} onRetry={names.reload} />}
       {!names.data && !names.error && <ListLoader rows={3} />}
@@ -114,7 +114,7 @@ function Choose({ error, onFiles, onBack }: { error: string | null; onFiles: (fi
       <ul className="scan-tips">
         <li>Lay the card flat and take the photo from straight above, in good light.</li>
         <li>Printed English and Tamil can be read. Handwriting cannot.</li>
-        <li>Your picture stays on this device. It is not sent to Menuza or anyone else.</li>
+        <li>Your picture stays on this device. It is not sent to SeptaMenu or anyone else.</li>
         <li>The first time, about 8 MB is downloaded for reading. Use Wi-Fi if your data is limited.</li>
       </ul>
       {!onBack && <p className="muted">No printed menu? <LinkButton variant="quiet" to="/dashboard/menu?add=1">Add dishes yourself</LinkButton></p>}

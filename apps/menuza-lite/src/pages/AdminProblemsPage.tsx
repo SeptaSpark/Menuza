@@ -46,7 +46,7 @@ export default function AdminProblemsPage() {
             </li>
           ))}
         </ul>
-      ) : <EmptyState title="No problems reported">Nothing has gone wrong that Menuza noticed.</EmptyState>}
+      ) : <EmptyState title="No problems reported">Nothing has gone wrong that SeptaMenu noticed.</EmptyState>}
     </>
   );
 }

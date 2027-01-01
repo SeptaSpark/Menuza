@@ -27,7 +27,7 @@ export default function SignupPage() {
   if (confirmEmail) {
     return (
       <AuthLayout title="Check your email" footer={<Link to="/login">Go to sign in</Link>}>
-        <p>If <strong>{email.trim()}</strong> is new to Menuza, we sent it a link. Open it to confirm your address and set up your restaurant. If you do not see it in a few minutes, look in your spam folder.</p>
+        <p>If <strong>{email.trim()}</strong> is new to SeptaMenu, we sent it a link. Open it to confirm your address and set up your restaurant. If you do not see it in a few minutes, look in your spam folder.</p>
         <p>Already have an account with this email? <Link to="/login">Sign in</Link> or <Link to="/forgot-password">reset your password</Link>.</p>
         {error && <p className="form-error" role="alert">{error}</p>}
         <Button busy={busy} onClick={() => void submit(async () => { setResent(false); await api.auth.resendConfirmation(email.trim()); setResent(true); })}>Send the link again</Button>

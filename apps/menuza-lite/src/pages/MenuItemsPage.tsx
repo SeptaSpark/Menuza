@@ -41,7 +41,7 @@ export default function MenuItemsPage() {
         <MenuTabs />
         <PageHeader title="Menu" />
         <EmptyState title="Start with a category" action={<><LinkButton variant="primary" to="/dashboard/categories">Add a category</LinkButton><LinkButton to="/dashboard/scan">Scan your menu card</LinkButton>{business.allowedTemplates.length > 0 && <LinkButton to="/dashboard/templates">Start from a template</LinkButton>}</>}>
-          Every dish belongs to a category, like Tiffin or Beverages. Add one first, then come back to add dishes. Or let Menuza read them from a photo of your printed menu.
+          Every dish belongs to a category, like Tiffin or Beverages. Add one first, then come back to add dishes. Or let SeptaMenu read them from a photo of your printed menu.
         </EmptyState>
       </>
     );

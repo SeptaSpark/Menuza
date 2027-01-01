@@ -23,7 +23,7 @@ const LINKS: ShellLink[] = [
 export interface AdminContext { overview: AdminOverview; showSuspended: (businessId: string, suspended: boolean) => void; showTemplates: (businessId: string, templates: string[]) => void; removeProblem: (id: string) => void; showTicket: (id: string, state: TicketState) => void }
 export const useAdmin = () => useOutletContext<AdminContext>();
 
-/** For the Menuza team. This only decides what to show: the database refuses the data to everyone else. */
+/** For the SeptaMenu team. This only decides what to show: the database refuses the data to everyone else. */
 export default function AdminLayout() {
   // Starts from nothing for each account, so that one never sees what was loaded for another.
   return <AdminArea key={useAuth().user?.id} />;
@@ -49,5 +49,5 @@ function AdminArea() {
     showTicket: (id, state) => change((old) => ({ ...old, tickets: old.tickets.map((row) => (row.id === id ? { ...row, ...state } : row)) })),
   };
   const counts: Record<string, number> = { '/admin/problems': data.problems.length, '/admin/tickets': data.tickets.filter((ticket) => ticket.status === 'open').length };
-  return <WorkspaceShell label="Admin" links={LINKS.map((link) => ({ ...link, count: counts[link.to] ?? 0 }))} title={<><strong>Menuza team</strong><span className="badge">Admin</span></>} actions={<Button variant="quiet" busy={loading} onClick={reload}>Refresh</Button>} notice={error && <p className="paused-notice" role="alert">The list could not be refreshed, so it may be out of date. {error}</p>} context={context} />;
+  return <WorkspaceShell label="Admin" links={LINKS.map((link) => ({ ...link, count: counts[link.to] ?? 0 }))} title={<><strong>SeptaMenu team</strong><span className="badge">Admin</span></>} actions={<Button variant="quiet" busy={loading} onClick={reload}>Refresh</Button>} notice={error && <p className="paused-notice" role="alert">The list could not be refreshed, so it may be out of date. {error}</p>} context={context} />;
 }

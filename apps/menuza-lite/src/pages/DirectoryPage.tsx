@@ -51,7 +51,7 @@ export default function DirectoryPage() {
       <DemoBanner />
       <header className="dir-top">
         <div className="dir-bar">
-          <Link to="/" aria-label="Menuza home" lang="en"><Brand light /></Link>
+          <Link to="/" aria-label="SeptaMenu home" lang="en"><Brand light /></Link>
           <div className="dir-languages" role="group" aria-label={t.language}>
             {LANGUAGES.map(([code, label]) => (
               <button key={code} type="button" lang={code} aria-pressed={language === code} onClick={() => { setLanguage(code); writeSession(LANGUAGE_KEY, code); }}>{label}</button>

@@ -22,7 +22,7 @@ const ORDER = buildOrderMessage({
 const MORE = [
   { title: 'Combos at one price', text: 'Put a biryani and a drink together. Customers see what is inside and what they save.' },
   { title: 'Your colours, your name', text: 'Use your restaurant’s own colour, logo and cover photo. Text always stays easy to read.' },
-  { title: 'Scan the card you have', text: 'Take a photo of your printed menu. Menuza reads the dishes and prices, and you check them.' },
+  { title: 'Scan the card you have', text: 'Take a photo of your printed menu. SeptaMenu reads the dishes and prices, and you check them.' },
   { title: 'See what people look at', text: 'Menu opens, most viewed dishes and busy tables. No customer names or numbers are collected.' },
 ];
 
@@ -72,7 +72,7 @@ export default function LandingPage() {
             <h2 id="sticker-title">Print the sticker once</h2>
             <p>Make one for the restaurant, or one for each table to know where an order comes from. Prices change behind the code, so you never print it again.</p>
           </div>
-          <div className="sticker-sample"><QrCard url={`${window.location.origin}/${isDemo ? 'm/marina-spice?table=T01' : ''}`} title={isDemo ? 'Marina Spice Kitchen' : 'Menuza'} subtitle={isDemo ? 'Table T01, sample' : 'Sample sticker'} /></div>
+          <div className="sticker-sample"><QrCard url={`${window.location.origin}/${isDemo ? 'm/marina-spice?table=T01' : ''}`} title={isDemo ? 'Marina Spice Kitchen' : 'SeptaMenu'} subtitle={isDemo ? 'Table T01, sample' : 'Sample sticker'} /></div>
         </section>
         <section className="order-part" aria-labelledby="order-title">
           <div className="site-part">
@@ -92,7 +92,7 @@ export default function LandingPage() {
           </div>
         </section>
         <section className="site-part" aria-labelledby="more-title">
-          <h2 id="more-title">Also in Menuza</h2>
+          <h2 id="more-title">Also in SeptaMenu</h2>
           <dl className="features">{MORE.map((feature) => <div key={feature.title}><dt>{feature.title}</dt><dd>{feature.text}</dd></div>)}</dl>
         </section>
         <section className="start-part" aria-labelledby="start-title">
@@ -101,7 +101,7 @@ export default function LandingPage() {
           {start}
         </section>
       </main>
-      <footer className="site-foot"><span>Menuza, Chennai</span><Link to="/explore">Browse restaurants</Link><Link to="/privacy">Privacy</Link></footer>
+      <footer className="site-foot"><span>SeptaMenu, Chennai</span><Link to="/explore">Browse restaurants</Link><Link to="/privacy">Privacy</Link></footer>
     </div>
   );
 }

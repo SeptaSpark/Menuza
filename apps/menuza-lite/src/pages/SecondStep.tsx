@@ -43,10 +43,10 @@ export default function SecondStep({ setup, onDone }: { setup: boolean; onDone: 
     );
   }
   return (
-    <AuthLayout title={setup ? 'Connect your app' : 'Enter your code'} intro={setup ? 'Scan this with the authenticator app, then type the 6 digits it shows.' : 'Open the authenticator app on your phone and type the 6 digits for Menuza.'} footer={footer}>
+    <AuthLayout title={setup ? 'Connect your app' : 'Enter your code'} intro={setup ? 'Scan this with the authenticator app, then type the 6 digits it shows.' : 'Open the authenticator app on your phone and type the 6 digits for SeptaMenu.'} footer={footer}>
       {secret && (
         <>
-          <div className="second-step-code"><QrCard url={secret.uri} title="Menuza admin" subtitle={user?.email ?? ''} /></div>
+          <div className="second-step-code"><QrCard url={secret.uri} title="SeptaMenu admin" subtitle={user?.email ?? ''} /></div>
           <p>Cannot scan? Type this key into the app: <strong className="second-step-key">{secret.key.match(/.{1,4}/g)?.join(' ')}</strong></p>
           <p className="muted">Save the key in your password manager now. It gets you back in if you lose your phone, and it is shown only once.</p>
         </>

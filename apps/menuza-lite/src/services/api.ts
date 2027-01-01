@@ -24,7 +24,7 @@ export type ImageKind = 'logo' | 'cover' | 'item';
 
 /** Old addresses stay reserved for printed codes, so their number is limited. */
 export const MAX_OLD_ADDRESSES = 10;
-export const TOO_MANY_ADDRESSES = `You have already changed your web address ${MAX_OLD_ADDRESSES} times. Choose one you used before, or contact Menuza.`;
+export const TOO_MANY_ADDRESSES = `You have already changed your web address ${MAX_OLD_ADDRESSES} times. Choose one you used before, or contact SeptaMenu.`;
 
 /** The database counts too. Finished tickets are not limited. */
 export const MAX_OPEN_TICKETS = 5;
@@ -114,7 +114,7 @@ export interface MenuzaApi {
     list(): Promise<DirectoryEntry[]>;
   };
 
-  /** Questions from owners to the Menuza team. An owner can send and read them, never change them. */
+  /** Questions from owners to the SeptaMenu team. An owner can send and read them, never change them. */
   support: {
     /** Newest first. */
     list(businessId: string): Promise<Ticket[]>;
@@ -131,7 +131,7 @@ export interface MenuzaApi {
     report(problem: Problem): Promise<void>;
   };
 
-  /** For the Menuza team. Everyone else gets "forbidden" from the database, whatever the page shows. */
+  /** For the SeptaMenu team. Everyone else gets "forbidden" from the database, whatever the page shows. */
   admin: {
     /** Whether this account is on the team. The calls below also need the second step. */
     isAdmin(): Promise<boolean>;

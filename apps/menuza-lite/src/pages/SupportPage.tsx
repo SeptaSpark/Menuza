@@ -25,7 +25,7 @@ export default function SupportPage() {
   return (
     <>
       <PageHeader title="Support" action={tickets && !full && <Button variant="primary" onClick={() => setWriting(true)}>Raise a ticket</Button>}>
-        Ask the Menuza team for help. The answer appears here, so look in again. Only you and the team can read it.
+        Ask the SeptaMenu team for help. The answer appears here, so look in again. Only you and the team can read it.
       </PageHeader>
       {full && <p className="ticket-note" role="note">{TOO_MANY_TICKETS}</p>}
       {error && <ErrorState message={error} onRetry={reload} />}
@@ -40,7 +40,7 @@ export default function SupportPage() {
               <p className="muted">{TICKET_CATEGORIES[ticket.category]}, sent {dateAndTime(ticket.createdAt)}</p>
               <p className="ticket-words">{ticket.message}</p>
               {ticket.adminReply
-                ? <div className="ticket-reply"><h3>Reply from Menuza</h3><p className="ticket-words">{ticket.adminReply}</p></div>
+                ? <div className="ticket-reply"><h3>Reply from SeptaMenu</h3><p className="ticket-words">{ticket.adminReply}</p></div>
                 : <p className="muted">{isFinished(ticket.status) ? 'Finished without a written reply.' : 'No reply yet.'}</p>}
             </li>
           ))}

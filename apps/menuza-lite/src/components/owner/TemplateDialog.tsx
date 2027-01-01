@@ -38,7 +38,7 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
     } catch (cause) {
       // The one thing the database can refuse here.
       const takenBack = cause instanceof ApiError && cause.code === 'validation';
-      setError(takenBack ? 'The Menuza team no longer offers you this template. Reload the page to see the ones you can use.' : errorMessage(cause));
+      setError(takenBack ? 'The SeptaMenu team no longer offers you this template. Reload the page to see the ones you can use.' : errorMessage(cause));
     } finally {
       setBusy(false);
     }

@@ -56,7 +56,7 @@ it('tells the owner to check their email when confirmation is on', async () => {
   await user.click(screen.getByRole('button', { name: 'Create account' }));
   expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
   // Supabase does not say when the address already has an account, so neither may we claim a link was sent.
-  expect(screen.getByText(/is new to Menuza/)).toBeVisible();
+  expect(screen.getByText(/is new to SeptaMenu/)).toBeVisible();
   expect(screen.getByRole('link', { name: 'reset your password' })).toBeVisible();
   const resend = vi.spyOn(api.auth, 'resendConfirmation').mockResolvedValue();
   await user.click(screen.getByRole('button', { name: 'Send the link again' }));
@@ -67,9 +67,9 @@ it('tells the owner to check their email when confirmation is on', async () => {
 it('offers a retry when the restaurant cannot be loaded', async () => {
   const api = createTestApi();
   await signIn(api);
-  vi.spyOn(api.business, 'getMine').mockRejectedValueOnce(new ApiError('network', 'Could not reach Menuza.'));
+  vi.spyOn(api.business, 'getMine').mockRejectedValueOnce(new ApiError('network', 'Could not reach SeptaMenu.'));
   const { user } = renderApp('/dashboard/qr', api);
-  expect(await screen.findByText('Could not reach Menuza.')).toBeInTheDocument();
+  expect(await screen.findByText('Could not reach SeptaMenu.')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('heading', { name: 'QR stickers' })).toBeInTheDocument();
 });

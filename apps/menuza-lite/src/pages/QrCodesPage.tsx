@@ -84,7 +84,7 @@ export default function QrCodesPage() {
         </div>
         {tables.error ? <ErrorState message={tables.error} onRetry={tables.reload} />
           : tables.loading ? <ListLoader rows={2} />
-            : list.length === 0 ? <EmptyState title="No table codes yet">Say how many tables you have and Menuza will number them.</EmptyState>
+            : list.length === 0 ? <EmptyState title="No table codes yet">Say how many tables you have and SeptaMenu will number them.</EmptyState>
               : (
                 <ul className="table-list">
                   {list.map((table) => (

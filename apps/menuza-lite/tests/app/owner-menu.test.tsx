@@ -16,7 +16,7 @@ const dishesIn = async (category: string) => {
   const id = (await api.menu.listCategories(MARINA)).find((row) => row.nameEn === category)?.id;
   return (await api.menu.listItems(MARINA)).filter((item) => item.categoryId === id).map((item) => item.nameEn);
 };
-const networkError = () => new ApiError('network', 'Could not reach Menuza.');
+const networkError = () => new ApiError('network', 'Could not reach SeptaMenu.');
 
 describe('categories', () => {
   it('adds a category with a Tamil name', async () => {
@@ -53,7 +53,7 @@ describe('categories', () => {
     api.menu.reorderCategories = () => Promise.reject(networkError());
     const { user } = renderApp('/dashboard/categories', api);
     await user.click(await screen.findByRole('button', { name: 'Move Tiffin down' }));
-    expect(await screen.findByText('Could not reach Menuza.')).toBeVisible();
+    expect(await screen.findByText('Could not reach SeptaMenu.')).toBeVisible();
     expect(within(screen.getByRole('main')).getAllByRole('listitem')[0]).toHaveTextContent('Tiffin');
   });
 
@@ -156,7 +156,7 @@ describe('dishes', () => {
     await user.type(within(dialog).getByLabelText('Price for one plate'), '80');
     await user.upload(within(dialog).getByLabelText(/picture|photo/i), new File(['x'], 'a.png', { type: 'image/png' }));
     await user.click(within(dialog).getByRole('button', { name: 'Add dish' }));
-    expect(await within(dialog).findByText('Could not reach Menuza.')).toBeVisible();
+    expect(await within(dialog).findByText('Could not reach SeptaMenu.')).toBeVisible();
     expect(removePicture).not.toHaveBeenCalled();
     api.menu.createItem = realCreate;
     await user.click(within(dialog).getByRole('button', { name: 'Add dish' }));
@@ -222,7 +222,7 @@ describe('dishes', () => {
 
     api.menu.updateItem = () => Promise.reject(networkError());
     await user.click(dosa);
-    expect(await screen.findByText('Could not reach Menuza.')).toBeVisible();
+    expect(await screen.findByText('Could not reach SeptaMenu.')).toBeVisible();
     expect(dosa).not.toBeChecked();
   });
 
@@ -256,7 +256,7 @@ describe('dishes', () => {
     const real = api.menu.listItems;
     api.menu.listItems = () => Promise.reject(networkError());
     const { user } = renderApp('/dashboard/menu', api);
-    await screen.findByText('Could not reach Menuza.');
+    await screen.findByText('Could not reach SeptaMenu.');
     api.menu.listItems = real;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Masala Dosa')).toBeVisible();

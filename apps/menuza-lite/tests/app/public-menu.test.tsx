@@ -53,7 +53,7 @@ describe('opening a menu', () => {
     await loaded();
     expect(await screen.findByRole('button', { name: 'Masala Dosa' })).toBeInTheDocument();
     expect(screen.queryByText('Degree Coffee')).not.toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe('Marina Spice Kitchen · Menuza'));
+    await waitFor(() => expect(document.title).toBe('Marina Spice Kitchen · SeptaMenu'));
   });
 
   it('says so in both languages when there is no such menu', async () => {

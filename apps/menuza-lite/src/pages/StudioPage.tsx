@@ -123,6 +123,13 @@ export default function StudioPage() {
   return (
     <>
       <style>{`
+        .studio-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+        .studio-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+        @media (min-width: 960px) { .studio-layout { grid-template-columns: minmax(0, 1fr) 360px; } }
+        .studio-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .studio-toggles { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; font-weight: 600; }
+        .studio-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+        .studio-pills { display: flex; flex-wrap: wrap; gap: 6px; }
         @media print {
           body * { visibility: hidden !important; }
           #studio-print-area, #studio-print-area * { visibility: visible !important; }
@@ -135,7 +142,7 @@ export default function StudioPage() {
 
       <div className="stack">
         {/* Category selector */}
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Studio formats">
+        <div className="studio-tabs" role="tablist" aria-label="Studio formats">
           {CATEGORIES.map((c) => {
             const active = category === c.id;
             return (
@@ -166,14 +173,14 @@ export default function StudioPage() {
           })}
         </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="studio-layout">
           {/* Live Preview */}
           <div className="card stack" style={{ background: '#f5efe9', padding: 20 }}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="studio-meta">
               <div style={{ fontSize: 12, fontWeight: 700, color: '#5a4d46' }}>
                 {CATEGORIES.find((c) => c.id === category)?.hint}
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="studio-pills">
                 {TEMPLATES[category].map((t, idx) => {
                   const active = templateIdx[category] === idx;
                   return (
@@ -404,7 +411,7 @@ export default function StudioPage() {
             <label className="field"><span>Badge / Top label</span><input className="input" value={badge} onChange={(e) => setBadge(e.target.value)} /></label>
             <label className="field"><span>Headline / Package name</span><input className="input" value={headline} onChange={(e) => setHeadline(e.target.value)} /></label>
             <label className="field"><span>Short description</span><textarea className="input" rows={2} value={subtitle} onChange={(e) => setSubtitle(e.target.value)} /></label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="studio-row-2">
               <label className="field"><span>Offer / Rate</span><input className="input" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
               <label className="field"><span>WhatsApp / Phone</span><input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
             </div>
@@ -413,7 +420,7 @@ export default function StudioPage() {
               <span>Dishes / Highlights (use | for Tamil)</span>
               <textarea className="input" rows={4} value={itemsText} onChange={(e) => setItemsText(e.target.value)} />
             </label>
-            <div className="flex flex-wrap gap-4" style={{ fontSize: 13, fontWeight: 600 }}>
+            <div className="studio-toggles">
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                 <input type="checkbox" checked={showQr} onChange={(e) => setShowQr(e.target.checked)} /> Include QR code
               </label>

@@ -13,6 +13,7 @@ const LINKS: ShellLink[] = [
   { to: '/dashboard/catering', label: 'Catering', icon: 'M3 12C6 5 14 4 21 6c0 8-6 13-13 12-3 0-5-3-5-6ZM3 12c6 0 12-2 18-6M9 11l1 6M14 9l1 6', under: '/dashboard/menu' },
   { to: '/dashboard/scan', label: 'Scan menu card', icon: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 12h8', under: '/dashboard/menu' },
   { to: '/dashboard/qr', label: 'QR stickers', icon: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2v2h-2ZM18 18h2v2h-2Z' },
+  { to: '/dashboard/studio', label: 'Promo studio', icon: 'M4 5h16v14H4ZM8 9h8M8 13h5M15 13h1v2h-1Z' },
   { to: '/dashboard/analytics', label: 'Analytics', icon: 'M5 20v-7M12 20V5M19 20v-10' },
   { to: '/dashboard/templates', label: 'Templates', icon: 'M4 4h16v5H4ZM4 13h7v7H4ZM15 13h5v7h-5Z', under: '/dashboard/settings' },
   { to: '/dashboard/support', label: 'Support', icon: 'M4 5h16v11H11l-5 4v-4H4ZM8 9h8M8 12h5', under: '/dashboard/settings' },

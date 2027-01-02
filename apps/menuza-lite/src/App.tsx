@@ -27,6 +27,7 @@ const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const CombosPage = lazy(() => import('./pages/CombosPage'));
 const CateringPage = lazy(() => import('./pages/CateringPage'));
 const QrCodesPage = lazy(() => import('./pages/QrCodesPage'));
+const StudioPage = lazy(() => import('./pages/StudioPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
@@ -79,6 +80,7 @@ export function App({ api }: { api: MenuzaApi }) {
                       <Route path="combos" element={<CombosPage />} />
                       <Route path="catering" element={<CateringPage />} />
                       <Route path="qr" element={<QrCodesPage />} />
+                      <Route path="studio" element={<StudioPage />} />
                       <Route path="analytics" element={<AnalyticsPage />} />
                       <Route path="templates" element={<TemplatesPage />} />
                       <Route path="support" element={<SupportPage />} />

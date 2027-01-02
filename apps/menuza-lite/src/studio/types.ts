@@ -15,6 +15,20 @@ export type LogoShape = 'rounded' | 'circle' | 'square';
 export type QrStyle = 'card' | 'badge' | 'plain' | 'dark';
 export type PriceStyle = 'text' | 'pill' | 'tag';
 export type LayerId = 'header' | 'badge' | 'photo' | 'headline' | 'subtitle' | 'items' | 'price' | 'qr' | 'footer';
+export type ElementKind = 'stamp' | 'trust' | 'coupon' | 'text' | 'divider';
+
+export interface CustomElement {
+  id: string;
+  kind: ElementKind;
+  text: string;
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+  bg: string;
+  color: string;
+  locked: boolean;
+}
 
 export interface LayerState {
   visible: boolean;
@@ -83,6 +97,7 @@ export interface StudioDesign {
   content: StudioContent;
   style: StudioStyle;
   layers: Record<LayerId, LayerState>;
+  elements: CustomElement[];
   updatedAt: number;
 }
 
@@ -122,3 +137,14 @@ export const DEFAULT_LAYER_STATE = (): Record<LayerId, LayerState> => ({
   qr: { visible: true, locked: false, x: 0, y: 0, scale: 1 },
   footer: { visible: true, locked: false, x: 0, y: 0, scale: 1 },
 });
+
+/** Auto-pick crisp readable ink (#1f1d1b or #fff9f5) on any hex background color. */
+export function readableOn(hex: string): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return '#1f1d1b';
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.56 ? '#1f1d1b' : '#fff9f5';
+}

@@ -146,6 +146,7 @@ export default function StudioPage() {
         showCutMarks: false,
       },
       layers: DEFAULT_LAYER_STATE(),
+      elements: [],
       updatedAt: Date.now(),
     };
   }, [api, business]);
